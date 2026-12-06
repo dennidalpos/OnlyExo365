@@ -40,7 +40,8 @@ function Test-SignedFile {
         [bool]$AllowUntrustedSigner
     )
 
-    $signature = Get-AuthenticodeSignature -FilePath $TargetPath
+    $signature = Get-AuthenticodeSignature -LiteralPath $TargetPath
+    if ($null -eq $signature.TimeStamperCertificate) { return $false }
     $actualThumbprint = $signature.SignerCertificate?.Thumbprint
     $thumbprintMatches = -not [string]::IsNullOrWhiteSpace($actualThumbprint) -and
         $actualThumbprint.Equals($ExpectedThumbprint, [System.StringComparison]::OrdinalIgnoreCase)
@@ -60,11 +61,6 @@ if (-not (Test-Path $CertificatePath -PathType Leaf)) {
 }
 
 $TimestampUrl = Resolve-TimestampUrl -Url $TimestampUrl
-$signingCertificate = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
-    $CertificatePath,
-    $CertificatePassword,
-    [System.Security.Cryptography.X509Certificates.X509KeyStorageFlags]::DefaultKeySet)
-$expectedThumbprint = $signingCertificate.Thumbprint
 $signTool = Get-SignToolPath
 $targets = Get-SignableTargets -InputPaths $Path -UnsupportedFileMessage "Unsupported file type for signing: {0}"
 
@@ -79,35 +75,45 @@ Write-Info "Cert     : $CertificatePath"
 Write-Info "Digest   : $DigestAlgorithm"
 Write-Info "Timestamp: $TimestampUrl"
 
-foreach ($target in $targets) {
-    $arguments = @(
-        "sign",
-        "/fd", $DigestAlgorithm,
-        "/td", $DigestAlgorithm,
-        "/tr", $TimestampUrl,
-        "/f", $CertificatePath
-    )
+$signingCertificate = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new(
+    $CertificatePath,
+    $CertificatePassword,
+    [System.Security.Cryptography.X509Certificates.X509KeyStorageFlags]::DefaultKeySet)
+$expectedThumbprint = $signingCertificate.Thumbprint
+try {
+    foreach ($target in $targets) {
+        Write-Info "Signing $target"
+        $null = Set-AuthenticodeSignature -LiteralPath $target -Certificate $signingCertificate -HashAlgorithm $DigestAlgorithm
 
-    if (-not [string]::IsNullOrWhiteSpace($CertificatePassword)) {
-        $arguments += "/p", $CertificatePassword
+        # Only timestamping crosses the process boundary.
+        $start = [System.Diagnostics.ProcessStartInfo]::new($signTool)
+        $start.UseShellExecute = $false
+        $null = $start.Environment.Remove("SIGNING_PFX_PASSWORD")
+        $null = $start.Environment.Remove("SIGNING_PFX_BASE64")
+        foreach ($argument in @("timestamp", "/tr", $TimestampUrl, "/td", $DigestAlgorithm, $target)) {
+            $start.ArgumentList.Add($argument)
+        }
+        $process = [System.Diagnostics.Process]::Start($start)
+        try {
+            $process.WaitForExit()
+            if ($process.ExitCode -ne 0) {
+                throw "Timestamping failed for $target (exit code: $($process.ExitCode))"
+            }
+        }
+        finally {
+            $process.Dispose()
+        }
+
+        if (-not (Test-SignedFile -TargetPath $target -ExpectedThumbprint $expectedThumbprint -AllowUntrustedSigner ([bool]$AllowUntrustedSigner))) {
+            throw "Signing completed without a valid Authenticode signature on $target"
+        }
+
+        Write-Success "Signed: $target"
     }
-
-    $arguments += "/v", $target
-
-    Write-Info "Signing $target"
-    & $signTool @arguments
-    if ($LASTEXITCODE -ne 0) {
-        Stop-WithError "signtool failed while signing $target (exit code: $LASTEXITCODE)" $LASTEXITCODE
-    }
-
-    if (-not (Test-SignedFile -TargetPath $target -ExpectedThumbprint $expectedThumbprint -AllowUntrustedSigner ([bool]$AllowUntrustedSigner))) {
-        Stop-WithError "Signing completed without a valid Authenticode signature on $target"
-    }
-
-    Write-Success "Signed: $target"
 }
-
-$signingCertificate.Dispose()
+finally {
+    $signingCertificate.Dispose()
+}
 
 Write-Host ""
 Write-Host "========================================" -ForegroundColor Green

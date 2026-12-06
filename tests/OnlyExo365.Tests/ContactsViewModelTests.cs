@@ -26,14 +26,14 @@ public sealed class ContactsViewModelTests
             UserPrincipalName = "mario.rossi@contoso.com"
         };
 
-        viewModel.SetMailUserPassword("Sup3rSecret!");
+        viewModel.SetMailUserPassword(" Sup3rSecret! ");
 
         try
         {
             viewModel.SaveCommand.Execute(null);
             await worker.ContactUpserted.Task.WaitAsync(TimeSpan.FromSeconds(2));
 
-            Assert.Equal("Sup3rSecret!", worker.LastUpsertContactRequest?.Password);
+            Assert.Equal(" Sup3rSecret! ", worker.LastUpsertContactRequest?.Password);
             Assert.False(viewModel.HasMailUserPassword);
             Assert.True(viewModel.MailUserPasswordClearTrigger > 0);
         }
@@ -137,7 +137,7 @@ public sealed class ContactsViewModelTests
 
         viewModel.SelectedContact = selected;
 
-        await worker.ContactDetailsRequested.Task.WaitAsync(TimeSpan.FromSeconds(2));
+        await viewModel.DetailsLoad.WaitAsync(TimeSpan.FromSeconds(2));
 
         Assert.Equal(selected.Identity, viewModel.ContactIdentity);
         Assert.Equal(selected.ContactKind, viewModel.ContactKind);
@@ -150,12 +150,13 @@ public sealed class ContactsViewModelTests
         Assert.True(viewModel.HiddenFromAddressListsEnabled);
     }
 
-    [Fact]
-    public async Task SelectingSecondContact_IgnoresStaleDetailsFromPreviousSelection()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task SelectingSecondContact_IgnoresStaleDetailsFromPreviousSelection(bool fails)
     {
         var firstRequest = new TaskCompletionSource<ContactDetailsDto>(TaskCreationOptions.RunContinuationsAsynchronously);
         var secondRequest = new TaskCompletionSource<ContactDetailsDto>(TaskCreationOptions.RunContinuationsAsynchronously);
-        var staleDetailsReturned = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var worker = new ContactsWorkerServiceStub
         {
             ContactDetailsFactory = request =>
@@ -166,13 +167,6 @@ public sealed class ContactsViewModelTests
                 }
 
                 return secondRequest.Task;
-            },
-            ContactDetailsReturned = request =>
-            {
-                if (request.Identity == "contact-01")
-                {
-                    staleDetailsReturned.SetResult();
-                }
             }
         };
         using var shell = new ShellViewModel(worker, new NavigationService());
@@ -198,6 +192,7 @@ public sealed class ContactsViewModelTests
         };
 
         viewModel.SelectedContact = first;
+        var firstLoad = viewModel.DetailsLoad;
         viewModel.SelectedContact = second;
 
         await worker.SecondContactDetailsRequested.Task.WaitAsync(TimeSpan.FromSeconds(2));
@@ -213,47 +208,28 @@ public sealed class ContactsViewModelTests
             ExternalEmailAddress = second.ExternalEmailAddress,
             UserPrincipalName = second.UserPrincipalName
         });
-        await WaitForPropertyAsync(
-            viewModel,
-            nameof(viewModel.PrimarySmtpAddress),
-            () => viewModel.ContactIdentity == second.Identity
-                && viewModel.DisplayName == second.DisplayName
-                && viewModel.PrimarySmtpAddress == second.PrimarySmtpAddress);
+        await viewModel.DetailsLoad.WaitAsync(TimeSpan.FromSeconds(2));
 
-        firstRequest.SetResult(new ContactDetailsDto
+        if (fails)
         {
-            Identity = first.Identity,
-            ContactKind = first.ContactKind,
-            DisplayName = "Unexpected stale contact",
-            PrimarySmtpAddress = first.PrimarySmtpAddress
-        });
-        await staleDetailsReturned.Task.WaitAsync(TimeSpan.FromSeconds(2));
+            firstRequest.SetException(new InvalidOperationException("Stale failure"));
+        }
+        else
+        {
+            firstRequest.SetResult(new ContactDetailsDto
+            {
+                Identity = first.Identity,
+                ContactKind = first.ContactKind,
+                DisplayName = "Unexpected stale contact",
+                PrimarySmtpAddress = first.PrimarySmtpAddress
+            });
+        }
+        await firstLoad.WaitAsync(TimeSpan.FromSeconds(2));
+        Assert.Null(viewModel.ErrorMessage);
 
         Assert.Equal(second.Identity, viewModel.ContactIdentity);
         Assert.Equal(second.DisplayName, viewModel.DisplayName);
         Assert.Equal(second.PrimarySmtpAddress, viewModel.PrimarySmtpAddress);
-    }
-
-    private static Task WaitForPropertyAsync(ViewModelBase viewModel, string propertyName, Func<bool> condition)
-    {
-        if (condition())
-        {
-            return Task.CompletedTask;
-        }
-
-        var changed = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        System.ComponentModel.PropertyChangedEventHandler? handler = null;
-        handler = (_, args) =>
-        {
-            if (args.PropertyName == propertyName && condition())
-            {
-                viewModel.PropertyChanged -= handler;
-                changed.TrySetResult();
-            }
-        };
-
-        viewModel.PropertyChanged += handler;
-        return changed.Task.WaitAsync(TimeSpan.FromSeconds(2));
     }
 
     [Fact]
@@ -337,11 +313,9 @@ public sealed class ContactsViewModelTests
         public Queue<GetContactsResponse> ContactResponses { get; } = new();
         public List<GetContactDetailsRequest> ContactDetailRequests { get; } = [];
         public Func<GetContactDetailsRequest, Task<ContactDetailsDto>>? ContactDetailsFactory { get; set; }
-        public Action<GetContactDetailsRequest>? ContactDetailsReturned { get; set; }
         public TaskCompletionSource ContactUpserted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource SecondContactRequestReceived { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource ThirdContactRequestReceived { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
-        public TaskCompletionSource ContactDetailsRequested { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource SecondContactDetailsRequested { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public override Task<Result> UpsertContactAsync(UpsertContactRequest request, Action<EventEnvelope>? eventHandler = null, CancellationToken cancellationToken = default)
@@ -389,7 +363,6 @@ public sealed class ContactsViewModelTests
                 Identity = request.Identity,
                 ContactKind = request.ContactKind
             });
-            ContactDetailsRequested.TrySetResult();
             if (ContactDetailRequests.Count >= 2)
             {
                 SecondContactDetailsRequested.TrySetResult();
@@ -398,11 +371,7 @@ public sealed class ContactsViewModelTests
             if (ContactDetailsFactory != null)
             {
                 return ContactDetailsFactory(request).ContinueWith(
-                    task =>
-                    {
-                        ContactDetailsReturned?.Invoke(request);
-                        return Result<ContactDetailsDto>.Success(task.Result);
-                    },
+                    task => Result<ContactDetailsDto>.Success(task.GetAwaiter().GetResult()),
                     cancellationToken,
                     TaskContinuationOptions.ExecuteSynchronously,
                     TaskScheduler.Default);

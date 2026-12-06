@@ -347,7 +347,7 @@ public sealed class MainWindowLayoutTests
         Assert.Contains(keyboardFocusTrigger!.Elements(), element =>
             element.Name.LocalName == "Setter" &&
             string.Equals((string?)element.Attribute("Property"), "BorderBrush", StringComparison.Ordinal) &&
-            string.Equals((string?)element.Attribute("Value"), "{DynamicResource AccentBrush}", StringComparison.Ordinal));
+            string.Equals((string?)element.Attribute("Value"), "{DynamicResource InfoBrush}", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -406,7 +406,7 @@ public sealed class MainWindowLayoutTests
         Assert.Contains(keyboardFocusTrigger!.Elements(), element =>
             element.Name.LocalName == "Setter" &&
             string.Equals((string?)element.Attribute("Property"), "BorderBrush", StringComparison.Ordinal) &&
-            string.Equals((string?)element.Attribute("Value"), "{DynamicResource AccentBrush}", StringComparison.Ordinal));
+            string.Equals((string?)element.Attribute("Value"), "{DynamicResource InfoBrush}", StringComparison.Ordinal));
     }
 
     [Fact]

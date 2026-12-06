@@ -28,9 +28,18 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <TextBlock Grid.Column="0"
-                               Text="{Binding DisplayName, FallbackValue={loc:Loc Key=Mailbox.DetailsFallbackTitle}}"
-                               Style="{StaticResource PageTitleTextStyle}" Margin="0"/>
+                    <TextBlock Grid.Column="0" Margin="0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource PageTitleTextStyle}">
+                                <Setter Property="Text" Value="{Binding DisplayName}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding DisplayName, FallbackValue={x:Null}}" Value="{x:Null}">
+                                        <Setter Property="Text" Value="{loc:Loc Key=Mailbox.DetailsFallbackTitle}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
 
                     <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center" Margin="12,0,0,0">
                         <StackPanel Orientation="Horizontal"

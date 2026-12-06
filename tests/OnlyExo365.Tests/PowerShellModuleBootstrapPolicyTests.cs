@@ -11,7 +11,7 @@ public sealed class PowerShellModuleBootstrapPolicyTests
 
         Assert.NotNull(definition);
         Assert.Equal("ExchangeOnlineManagement", definition!.ModuleName);
-        Assert.Equal("3.10.1", definition.RequiredVersion);
+        Assert.Equal("3.11.1", definition.RequiredVersion);
     }
 
     [Fact]

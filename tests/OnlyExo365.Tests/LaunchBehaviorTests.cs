@@ -16,6 +16,8 @@ public sealed class LaunchBehaviorTests
         var language = source.Root!.Attribute("Language");
         Assert.NotNull(language);
         var window = (Window)XamlReader.Parse(new XElement(source.Root.Name,
+            new XAttribute(source.Root.Attribute(XNamespace.Xmlns + "x")!),
+            new XAttribute(XNamespace.Xmlns + "loc", "clr-namespace:OnlyExo365.Shell.Localization;assembly=OnlyExo365.Shell"),
             new XAttribute(language!)).ToString());
         window.Left = -10000;
         window.Top = -10000;
@@ -24,19 +26,24 @@ public sealed class LaunchBehaviorTests
         var text = new TextBlock();
         text.SetBinding(TextBlock.TextProperty, new Binding { Source = date, StringFormat = "{0:g}" });
         window.Content = text;
-        window.DataContext = new { LanguageSelection = new { SelectedLocale = new { Code = "en" } } };
+        var service = OnlyExo365.Shell.Localization.LocalizationService.Instance;
+        var previous = service.CurrentLocale;
         try
         {
             window.Show();
             foreach (var locale in new[] { "en", "it", "en" })
             {
-                window.DataContext = new { LanguageSelection = new { SelectedLocale = new { Code = locale } } };
+                service.SetLocale(locale);
                 window.UpdateLayout();
-                Assert.Equal(locale, window.Language.IetfLanguageTag);
+                Assert.Equal(locale == "it" ? "it-IT" : "en-US", window.Language.GetSpecificCulture().Name);
                 Assert.Equal(date.ToString("g", window.Language.GetSpecificCulture()), text.Text);
             }
         }
-        finally { window.Close(); }
+        finally
+        {
+            window.Close();
+            service.SetLocale(previous);
+        }
     }
 
     [Fact]

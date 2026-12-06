@@ -123,7 +123,7 @@
                 <controls:SectionPanel Header="{loc:Loc Key=Tools.LicenseCatalog}" Margin="0,8,0,0">
                     <StackPanel>
                         <ProgressBar IsIndeterminate="True" Height="3"
-                                     Foreground="{DynamicResource AccentBrush}"
+                                     Foreground="{DynamicResource InfoBrush}"
                                      Background="Transparent"
                                      Visibility="{Binding Tools.Catalog.IsUpdating, Converter={StaticResource BoolToVisibility}}"
                                      Margin="0,0,0,8"/>
@@ -312,7 +312,7 @@
                         <StackPanel Margin="0,0,0,8"
                                     Visibility="{Binding Tools.IsChecking, Converter={StaticResource BoolToVisibility}}">
                             <ProgressBar Minimum="0" Maximum="100" Value="{Binding Tools.InstallProgress, Mode=OneWay}"
-                                         Height="4" Foreground="{DynamicResource AccentBrush}"
+                                         Height="4" Foreground="{DynamicResource InfoBrush}"
                                          Background="{DynamicResource TertiaryBackgroundBrush}"/>
                             <TextBlock Text="{Binding Tools.InstallStatus}" HorizontalAlignment="Center" Margin="0,4,0,0"
                                        Style="{StaticResource CaptionTextStyle}"/>
@@ -320,7 +320,7 @@
                         <StackPanel Margin="0,0,0,8"
                                     Visibility="{Binding Tools.IsInstalling, Converter={StaticResource BoolToVisibility}}">
                             <ProgressBar Minimum="0" Maximum="100" Value="{Binding Tools.InstallProgress, Mode=OneWay}"
-                                         Height="4" Foreground="{DynamicResource AccentBrush}"
+                                         Height="4" Foreground="{DynamicResource InfoBrush}"
                                          Background="{DynamicResource TertiaryBackgroundBrush}"/>
                             <TextBlock Text="{Binding Tools.InstallStatus}" HorizontalAlignment="Center" Margin="0,4,0,0"
                                        Style="{StaticResource CaptionTextStyle}"/>

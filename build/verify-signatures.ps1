@@ -31,7 +31,10 @@ Write-Step "Verifying Authenticode signatures"
 Write-Info "Targets: $($targets.Count)"
 
 foreach ($target in $targets) {
-    $signature = Get-AuthenticodeSignature -FilePath $target
+    $signature = Get-AuthenticodeSignature -LiteralPath $target
+    if ($null -eq $signature.TimeStamperCertificate) {
+        Stop-WithError "Missing Authenticode timestamp on $target."
+    }
     $isAcceptedStatus =
         $signature.Status -eq [System.Management.Automation.SignatureStatus]::Valid -or
         ($AllowUntrustedSigner -and

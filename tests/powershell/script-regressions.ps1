@@ -247,13 +247,14 @@ switch -Wildcard ($Scenario) {
     }
     'signing-owned-certificate' {
         $ast = Import-Functions 'build/validate-artifact-signing.ps1'
-        $script:removed = @()
-        function Test-Path { param($Path, $LiteralPath) return $true }
-        function Get-ChildItem { param($Path, $LiteralPath) @([pscustomobject]@{Thumbprint='OWNED'; PSPath='owned'},[pscustomobject]@{Thumbprint='OTHER'; PSPath='other'}) }
-        function Remove-Item { param($Path, $LiteralPath, [switch]$Force, [switch]$DeleteKey, $ErrorAction) $script:removed += ($LiteralPath ?? $Path) }
-        Remove-CertificateFromStore -StorePath 'dummy-store' -Thumbprint 'OWNED' -DeleteKey
-        Assert-Contract (($removed -join ',') -eq 'owned') 'Cleanup selected another certificate.'
-        Assert-Contract (-not ($ast.Extent.Text -match 'Remove-CertificatesBySubject')) 'Subject-wide certificate deletion remains.'
+        Assert-Contract ($ast.Extent.Text -notmatch 'Cert:|New-SelfSignedCertificate|X509Store') 'Validation must not use a certificate store.'
+        $sign = Import-Functions 'build/sign-artifacts.ps1'
+        $references = $sign.FindAll({ param($n)
+            $n -is [System.Management.Automation.Language.VariableExpressionAst] -and
+            $n.VariablePath.UserPath -eq 'CertificatePassword'
+        }, $true)
+        Assert-Contract ($references.Count -eq 2 -and $references[1].Parent.Extent.Text.StartsWith('[System.Security.Cryptography.X509Certificates.X509Certificate2]::new')) 'Password may only be passed to the in-process certificate loader.'
+        Assert-Contract ($sign.Extent.Text.Contains('Environment.Remove("SIGNING_PFX_PASSWORD")')) 'Timestamp process inherits the signing password.'
     }
     'installed-payload-signature' {
         $null = Import-Functions 'build/helpers/run-smoke-tests.helpers.ps1'

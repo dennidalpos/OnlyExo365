@@ -463,9 +463,18 @@
                     <StackPanel Grid.Row="1" Margin="0,12,0,12">
                         <TextBlock Text="{Binding Mailboxes.Provisioning.SelectedCandidateSummary}"
                                    FontWeight="SemiBold"/>
-                        <TextBlock Margin="0,4,0,0"
-                                   Foreground="{DynamicResource SecondaryTextBrush}"
-                                   Text="{Binding Mailboxes.Provisioning.SelectedCandidate.Mail, TargetNullValue={loc:Loc Key=Mailbox.List.MailNotSet}, FallbackValue={loc:Loc Key=Mailbox.List.MailNotSet}}"/>
+                        <TextBlock Margin="0,4,0,0" Foreground="{DynamicResource SecondaryTextBrush}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                    <Setter Property="Text" Value="{Binding Mailboxes.Provisioning.SelectedCandidate.Mail}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Mailboxes.Provisioning.SelectedCandidate.Mail, FallbackValue={x:Null}}" Value="{x:Null}">
+                                            <Setter Property="Text" Value="{loc:Loc Key=Mailbox.List.MailNotSet}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </StackPanel>
 
                     <Border Grid.Row="2"

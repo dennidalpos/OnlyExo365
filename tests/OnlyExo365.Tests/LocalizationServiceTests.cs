@@ -4,6 +4,66 @@ namespace OnlyExo365.Tests;
 
 public sealed class LocalizationServiceTests : IDisposable
 {
+    [Theory]
+    [InlineData(null, "it-CH", "it")]
+    [InlineData("", "fr-FR", "en")]
+    [InlineData("bad!", "it-IT", "it")]
+    [InlineData("de-DE", "it-IT", "it")]
+    [InlineData(" EN-gb ", "it-IT", "en")]
+    [InlineData("it-IT", "en-US", "it")]
+    public void ResolveLocale_PrefersSupportedPreferenceThenWindows(string? saved, string windows, string expected)
+    {
+        Assert.Equal(expected, LocalizationService.ResolveLocale(saved,
+            System.Globalization.CultureInfo.GetCultureInfo(windows)));
+    }
+
+    [WpfFact]
+    public void ExistingControlsAndFormatsFollowLanguageChanges()
+    {
+        var text = (System.Windows.Controls.TextBlock)System.Windows.Markup.XamlReader.Parse("""
+            <TextBlock xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                       xmlns:loc="clr-namespace:OnlyExo365.Shell.Localization;assembly=OnlyExo365.Shell"
+                       Language="{Binding Language, ConverterCulture=en-US, Source={x:Static loc:LocalizationService.Instance}}"
+                       Text="{loc:Loc Key=Nav.Mailboxes}"/>
+            """);
+        var service = LocalizationService.Instance;
+        foreach (var locale in new[] { "it", "en", "it" })
+        {
+            service.SetLocale(locale);
+            Assert.Equal(service.Get("Nav.Mailboxes"), text.Text);
+            Assert.Equal(locale == "it" ? "1,5" : "1.5",
+                1.5.ToString("0.0", text.Language.GetSpecificCulture()));
+        }
+    }
+
+    [Fact]
+    public void ShippedCatalogsHaveMatchingKeysPlaceholdersAndWarnings()
+    {
+        var resources = new System.Resources.ResourceManager("OnlyExo365.Shell.Localization.Strings",
+            typeof(LocalizationService).Assembly);
+        Dictionary<string, string> Read(string code) =>
+            resources.GetResourceSet(System.Globalization.CultureInfo.GetCultureInfo(code), true, false)!
+                .Cast<System.Collections.DictionaryEntry>()
+                .ToDictionary(entry => (string)entry.Key, entry => (string)entry.Value!);
+        var english = Read("");
+        var italian = Read("it");
+        Assert.Equal(english.Keys.Order(StringComparer.Ordinal), italian.Keys.Order(StringComparer.Ordinal));
+        foreach (var (key, value) in english)
+        {
+            Assert.False(string.IsNullOrWhiteSpace(value) || string.IsNullOrWhiteSpace(italian[key]), key);
+            Assert.True(value.Contains('⚠') == italian[key].Contains('⚠'), key);
+            Assert.True(Fields(value).SequenceEqual(Fields(italian[key])), key);
+        }
+
+        static IEnumerable<string> Fields(string value)
+        {
+            var fields = System.Text.RegularExpressions.Regex.Matches(value, @"\{\d+[^}]*\}");
+            if (fields.Count > 0) _ = System.Text.CompositeFormat.Parse(value);
+            return fields.Select(field => field.Value).Order(StringComparer.Ordinal);
+        }
+    }
+
     // Restore locale for test isolation.
     private readonly string _originalLocale;
 

@@ -618,7 +618,7 @@ public class MailboxListViewModel : ViewModelBase
     {
         return string.IsNullOrWhiteSpace(_pendingNewMailboxPassword)
             ? null
-            : _pendingNewMailboxPassword.Trim();
+            : _pendingNewMailboxPassword;
     }
 
     private void ClearNewMailboxPassword()

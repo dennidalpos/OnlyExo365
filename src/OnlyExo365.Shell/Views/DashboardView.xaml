@@ -121,7 +121,7 @@
                     <TextBlock Grid.Row="5" Grid.Column="0" Text="{loc:Loc Key=Dashboard.Total}" FontWeight="SemiBold"/>
                     <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
                         <TextBlock Text="{Binding Dashboard.TotalMailboxCount}" FontWeight="Bold" FontSize="18"
-                                   Foreground="{DynamicResource AccentBrush}"/>
+                                   Foreground="{DynamicResource InfoBrush}"/>
                         <TextBlock Text="*" Foreground="{DynamicResource WarningBrush}"
                                    Visibility="{Binding Dashboard.IsApproximate, Converter={StaticResource BoolToVisibility}}"
                                    ToolTip="{loc:Loc Key=Dashboard.ApproximateCount}"/>
@@ -166,7 +166,7 @@
 
                     <TextBlock Grid.Row="4" Grid.Column="0" Text="{loc:Loc Key=Dashboard.Total}" FontWeight="SemiBold"/>
                     <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding Dashboard.TotalGroupCount}" FontWeight="Bold" FontSize="18"
-                               HorizontalAlignment="Right" Foreground="{DynamicResource AccentBrush}"/>
+                               HorizontalAlignment="Right" Foreground="{DynamicResource InfoBrush}"/>
                 </Grid>
             </controls:SectionPanel>
         </Grid>
@@ -210,7 +210,7 @@
                                 <ProgressBar Grid.Row="1" Minimum="0" Maximum="{Binding Total}"
                                              Value="{Binding Assigned, Mode=OneWay}"
                                              Height="6" Margin="0,6,0,4"
-                                             Foreground="{DynamicResource AccentBrush}"
+                                             Foreground="{DynamicResource InfoBrush}"
                                              Background="{DynamicResource TertiaryBackgroundBrush}"/>
                                 <Grid Grid.Row="2">
                                     <Grid.ColumnDefinitions>

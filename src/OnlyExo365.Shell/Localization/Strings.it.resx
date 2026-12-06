@@ -484,7 +484,7 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Cassette postali</value>
   </data>
   <data name="Dashboard.UserMailboxes" xml:space="preserve">
-    <value>Cassette postali utente</value>
+    <value>Cassette postali degli utenti</value>
   </data>
   <data name="Dashboard.UserMailboxesTooltip" xml:space="preserve">
     <value>Apri l'elenco delle cassette postali</value>
@@ -496,10 +496,10 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Apri l'elenco delle cassette postali filtrate per condivise</value>
   </data>
   <data name="Dashboard.RoomMailboxes" xml:space="preserve">
-    <value>Cassette postali sala</value>
+    <value>Cassette postali delle sale</value>
   </data>
   <data name="Dashboard.EquipmentMailboxes" xml:space="preserve">
-    <value>Cassette postali attrezzatura</value>
+    <value>Cassette postali delle attrezzature</value>
   </data>
   <data name="Dashboard.Total" xml:space="preserve">
     <value>Totale</value>
@@ -568,13 +568,13 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Cerca cassette postali</value>
   </data>
   <data name="Mailbox.List.FilterUserMailboxes" xml:space="preserve">
-    <value>Cassette postali utente</value>
+    <value>Cassette postali degli utenti</value>
   </data>
   <data name="Mailbox.List.FilterSharedMailboxes" xml:space="preserve">
     <value>Cassette postali condivise</value>
   </data>
   <data name="Mailbox.List.FilterRoomMailboxes" xml:space="preserve">
-    <value>Cassette postali sala</value>
+    <value>Cassette postali delle sale</value>
   </data>
   <data name="Mailbox.List.FilterEquipment" xml:space="preserve">
     <value>Attrezzatura</value>
@@ -1342,10 +1342,10 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Nuovo / reimposta</value>
   </data>
   <data name="MailFlow.Enable" xml:space="preserve">
-    <value>Enable</value>
+    <value>Attiva</value>
   </data>
   <data name="MailFlow.Disable" xml:space="preserve">
-    <value>Disable</value>
+    <value>Disattiva</value>
   </data>
   <data name="MailFlow.Delete" xml:space="preserve">
     <value>Elimina</value>
@@ -1393,7 +1393,7 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>OOF</value>
   </data>
   <data name="MailFlow.AutoReply" xml:space="preserve">
-    <value>AutoReply</value>
+    <value>Risposta automatica</value>
   </data>
   <data name="MailFlow.NDR" xml:space="preserve">
     <value>NDR</value>
@@ -1405,22 +1405,22 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Domini</value>
   </data>
   <data name="MailFlow.FreeBusy" xml:space="preserve">
-    <value>Free/Busy</value>
+    <value>Disponibilità</value>
   </data>
   <data name="MailFlow.MailTips" xml:space="preserve">
-    <value>MailTips</value>
+    <value>Suggerimenti messaggio</value>
   </data>
   <data name="MailFlow.AddressLists" xml:space="preserve">
     <value>Elenchi indirizzi</value>
   </data>
   <data name="MailFlow.Display" xml:space="preserve">
-    <value>Display</value>
+    <value>Nome visualizzato</value>
   </data>
   <data name="MailFlow.Recipients" xml:space="preserve">
-    <value>Recipients</value>
+    <value>Destinatari</value>
   </data>
   <data name="MailFlow.Container" xml:space="preserve">
-    <value>Container</value>
+    <value>Contenitore</value>
   </data>
   <data name="MailFlow.AddressBookPolicies" xml:space="preserve">
     <value>Criteri rubrica</value>
@@ -1456,19 +1456,19 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Condizioni</value>
   </data>
   <data name="MailFlow.FromCsvEmail" xml:space="preserve">
-    <value>From (csv email)</value>
+    <value>From (indirizzi email, CSV)</value>
   </data>
   <data name="MailFlow.SentToCsvEmail" xml:space="preserve">
-    <value>SentTo (csv email)</value>
+    <value>SentTo (indirizzi email, CSV)</value>
   </data>
   <data name="MailFlow.SenderDomainIsCsvDomain" xml:space="preserve">
-    <value>SenderDomainIs (csv domain)</value>
+    <value>SenderDomainIs (domini, CSV)</value>
   </data>
   <data name="MailFlow.RecipientDomainIsCsvDomain" xml:space="preserve">
-    <value>RecipientDomainIs (csv domain)</value>
+    <value>RecipientDomainIs (domini, CSV)</value>
   </data>
   <data name="MailFlow.SentToMemberOfCsvGroupIdentity" xml:space="preserve">
-    <value>SentToMemberOf (csv group identity)</value>
+    <value>SentToMemberOf (identità gruppi, CSV)</value>
   </data>
   <data name="MailFlow.SubjectContainsWordsCsv" xml:space="preserve">
     <value>SubjectContainsWords (csv)</value>
@@ -1477,16 +1477,16 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Eccezioni</value>
   </data>
   <data name="MailFlow.ExceptIfFromCsvEmail" xml:space="preserve">
-    <value>ExceptIfFrom (csv email)</value>
+    <value>ExceptIfFrom (indirizzi email, CSV)</value>
   </data>
   <data name="MailFlow.ExceptIfSentToCsvEmail" xml:space="preserve">
-    <value>ExceptIfSentTo (csv email)</value>
+    <value>ExceptIfSentTo (indirizzi email, CSV)</value>
   </data>
   <data name="MailFlow.ExceptIfSenderDomainIsCsvDomain" xml:space="preserve">
-    <value>ExceptIfSenderDomainIs (csv domain)</value>
+    <value>ExceptIfSenderDomainIs (domini, CSV)</value>
   </data>
   <data name="MailFlow.ExceptIfRecipientDomainIsCsvDomain" xml:space="preserve">
-    <value>ExceptIfRecipientDomainIs (csv domain)</value>
+    <value>ExceptIfRecipientDomainIs (domini, CSV)</value>
   </data>
   <data name="MailFlow.ExceptIfSubjectContainsWordsCsv" xml:space="preserve">
     <value>ExceptIfSubjectContainsWords (csv)</value>
@@ -1498,13 +1498,13 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>PrependSubject</value>
   </data>
   <data name="MailFlow.RedirectMessageToCsvEmail" xml:space="preserve">
-    <value>RedirectMessageTo (csv email)</value>
+    <value>RedirectMessageTo (indirizzi email, CSV)</value>
   </data>
   <data name="MailFlow.BlindCopyToCsvEmail" xml:space="preserve">
-    <value>BlindCopyTo (csv email)</value>
+    <value>BlindCopyTo (indirizzi email, CSV)</value>
   </data>
   <data name="MailFlow.AddToRecipientsCsvEmail" xml:space="preserve">
-    <value>AddToRecipients (csv email)</value>
+    <value>AddToRecipients (indirizzi email, CSV)</value>
   </data>
   <data name="MailFlow.StopRuleProcessing" xml:space="preserve">
     <value>StopRuleProcessing</value>
@@ -1516,16 +1516,16 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Salva regola</value>
   </data>
   <data name="MailFlow.TestTransportRules" xml:space="preserve">
-    <value>Test Transport Rules</value>
+    <value>Verifica regole di trasporto</value>
   </data>
   <data name="MailFlow.Sender" xml:space="preserve">
-    <value>Sender</value>
+    <value>Mittente</value>
   </data>
   <data name="MailFlow.Recipient" xml:space="preserve">
-    <value>Recipient</value>
+    <value>Destinatario</value>
   </data>
   <data name="MailFlow.Subject" xml:space="preserve">
-    <value>Subject</value>
+    <value>Oggetto</value>
   </data>
   <data name="MailFlow.Test" xml:space="preserve">
     <value>Test</value>
@@ -1549,13 +1549,13 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Crea / modifica dominio accettato</value>
   </data>
   <data name="MailFlow.DomainFQDN" xml:space="preserve">
-    <value>Domain FQDN</value>
+    <value>FQDN del dominio</value>
   </data>
   <data name="MailFlow.DomainType" xml:space="preserve">
-    <value>Domain Type</value>
+    <value>Tipo di dominio</value>
   </data>
   <data name="MailFlow.MakeDefault" xml:space="preserve">
-    <value>Make Default</value>
+    <value>Imposta come predefinito</value>
   </data>
   <data name="MailFlow.SaveDomain" xml:space="preserve">
     <value>Salva dominio</value>
@@ -1564,13 +1564,13 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Crea / modifica dominio remoto</value>
   </data>
   <data name="MailFlow.DefaultRemoteDomain" xml:space="preserve">
-    <value>Default remote domain</value>
+    <value>Dominio remoto predefinito</value>
   </data>
   <data name="MailFlow.DomainWildcard" xml:space="preserve">
-    <value>Domain / wildcard</value>
+    <value>Dominio o carattere jolly</value>
   </data>
   <data name="MailFlow.AllowedOOFType" xml:space="preserve">
-    <value>Allowed OOF Type</value>
+    <value>Tipo di risposta fuori sede consentito</value>
   </data>
   <data name="MailFlow.AutoReplyEnabled" xml:space="preserve">
     <value>AutoReplyEnabled</value>
@@ -1639,7 +1639,7 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>DisplayName</value>
   </data>
   <data name="MailFlow.RecipientFilterCustom" xml:space="preserve">
-    <value>RecipientFilter (custom)</value>
+    <value>RecipientFilter (personalizzato)</value>
   </data>
   <data name="MailFlow.RecipientContainer" xml:space="preserve">
     <value>RecipientContainer</value>
@@ -1666,7 +1666,7 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Crea / modifica criterio rubrica</value>
   </data>
   <data name="MailFlow.AddressListsCsvIdentities" xml:space="preserve">
-    <value>AddressLists (csv identities)</value>
+    <value>AddressLists (identità in formato CSV)</value>
   </data>
   <data name="MailFlow.GlobalAddressList" xml:space="preserve">
     <value>GlobalAddressList</value>
@@ -1675,7 +1675,7 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>OfflineAddressBook</value>
   </data>
   <data name="MailFlow.RoomListOptional" xml:space="preserve">
-    <value>RoomList (optional)</value>
+    <value>RoomList (facoltativo)</value>
   </data>
   <data name="MailFlow.SaveAddressBookPolicy" xml:space="preserve">
     <value>Salva criterio rubrica</value>
@@ -1684,10 +1684,10 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Crea / modifica rubrica offline</value>
   </data>
   <data name="MailFlow.DefaultOfflineAddressBook" xml:space="preserve">
-    <value>Default offline address book</value>
+    <value>Rubrica offline predefinita</value>
   </data>
   <data name="MailFlow.DiffRetentionPeriodOptionalInteger" xml:space="preserve">
-    <value>DiffRetentionPeriod (optional integer)</value>
+    <value>DiffRetentionPeriod (intero facoltativo)</value>
   </data>
   <data name="MailFlow.SaveOfflineAddressBook" xml:space="preserve">
     <value>Salva rubrica offline</value>
@@ -1696,10 +1696,10 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Crea / modifica criterio di condivisione</value>
   </data>
   <data name="MailFlow.DefaultSharingPolicy" xml:space="preserve">
-    <value>Default sharing policy</value>
+    <value>Criterio di condivisione predefinito</value>
   </data>
   <data name="MailFlow.DomainsCsvExContosoComCalendarSharingFreeBusyDetail" xml:space="preserve">
-    <value>Domains (csv, ex. contoso.com: CalendarSharingFreeBusyDetail)</value>
+    <value>Domains (CSV, ad es. contoso.com: CalendarSharingFreeBusyDetail)</value>
   </data>
   <data name="MailFlow.SaveSharingPolicy" xml:space="preserve">
     <value>Salva criterio di condivisione</value>
@@ -1714,16 +1714,16 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Abilitato</value>
   </data>
   <data name="MailSecurity.Selector1" xml:space="preserve">
-    <value>Selector 1</value>
+    <value>Selettore 1</value>
   </data>
   <data name="MailSecurity.Selector2" xml:space="preserve">
-    <value>Selector 2</value>
+    <value>Selettore 2</value>
   </data>
   <data name="MailSecurity.SelectedDKIMConfig" xml:space="preserve">
     <value>Configurazione DKIM selezionata</value>
   </data>
   <data name="MailSecurity.SaveDKIM" xml:space="preserve">
-    <value>Save DKIM</value>
+    <value>Salva DKIM</value>
   </data>
   <data name="MailSecurity.AntiSpam" xml:space="preserve">
     <value>Anti-spam</value>
@@ -1732,13 +1732,13 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Criterio</value>
   </data>
   <data name="MailSecurity.RuleState" xml:space="preserve">
-    <value>Rule State</value>
+    <value>Stato regola</value>
   </data>
   <data name="MailSecurity.Priority" xml:space="preserve">
     <value>Priorita</value>
   </data>
   <data name="MailSecurity.Bulk" xml:space="preserve">
-    <value>Bulk</value>
+    <value>Posta massiva</value>
   </data>
   <data name="MailSecurity.SpamAction" xml:space="preserve">
     <value>Azione spam</value>
@@ -1762,7 +1762,7 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Azione phishing</value>
   </data>
   <data name="MailSecurity.SaveAntiSpamPolicy" xml:space="preserve">
-    <value>Save Anti-Spam Policy</value>
+    <value>Salva criterio antispam</value>
   </data>
   <data name="MailSecurity.AntiPhish" xml:space="preserve">
     <value>Anti-phishing</value>
@@ -1789,31 +1789,31 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Rispetta criterio DMARC</value>
   </data>
   <data name="MailSecurity.PhishThresholdLevel" xml:space="preserve">
-    <value>Phish threshold level</value>
+    <value>Soglia di rilevamento phishing</value>
   </data>
   <data name="MailSecurity.MailboxIntelligenceAction" xml:space="preserve">
-    <value>Mailbox intelligence action</value>
+    <value>Azione per intelligence delle cassette postali</value>
   </data>
   <data name="MailSecurity.TargetedUserAction" xml:space="preserve">
-    <value>Targeted user action</value>
+    <value>Azione per utenti protetti</value>
   </data>
   <data name="MailSecurity.AuthenticationFailAction" xml:space="preserve">
-    <value>Authentication fail action</value>
+    <value>Azione se l’autenticazione fallisce</value>
   </data>
   <data name="MailSecurity.DMARCRejectAction" xml:space="preserve">
-    <value>DMARC reject action</value>
+    <value>Azione per rifiuto DMARC</value>
   </data>
   <data name="MailSecurity.DMARCQuarantineAction" xml:space="preserve">
-    <value>DMARC quarantine action</value>
+    <value>Azione per quarantena DMARC</value>
   </data>
   <data name="MailSecurity.SaveAntiPhishPolicy" xml:space="preserve">
-    <value>Save Anti-Phish Policy</value>
+    <value>Salva criterio antiphishing</value>
   </data>
   <data name="MailSecurity.AntiMalware" xml:space="preserve">
     <value>Anti-malware</value>
   </data>
   <data name="MailSecurity.FileFilter" xml:space="preserve">
-    <value>File Filter</value>
+    <value>Filtro file</value>
   </data>
   <data name="MailSecurity.ZAP" xml:space="preserve">
     <value>ZAP</value>
@@ -1822,220 +1822,220 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Criterio anti-malware selezionato</value>
   </data>
   <data name="MailSecurity.EnableFileFilter" xml:space="preserve">
-    <value>Enable file filter</value>
+    <value>Attiva filtro file</value>
   </data>
   <data name="MailSecurity.EnableZAP" xml:space="preserve">
-    <value>Enable ZAP</value>
+    <value>Attiva ZAP</value>
   </data>
   <data name="MailSecurity.FileTypeAction" xml:space="preserve">
-    <value>File type action</value>
+    <value>Azione per tipo di file</value>
   </data>
   <data name="MailSecurity.SaveAntiMalwarePolicy" xml:space="preserve">
-    <value>Save Anti-Malware Policy</value>
+    <value>Salva criterio antimalware</value>
   </data>
   <data name="MailSecurity.Quarantine" xml:space="preserve">
     <value>Quarantena</value>
   </data>
   <data name="MailSecurity.Permissions" xml:space="preserve">
-    <value>Permissions</value>
+    <value>Autorizzazioni</value>
   </data>
   <data name="MailSecurity.ESN" xml:space="preserve">
     <value>ESN</value>
   </data>
   <data name="MailSecurity.Retention" xml:space="preserve">
-    <value>Retention</value>
+    <value>Conservazione</value>
   </data>
   <data name="MailSecurity.SelectedQuarantinePolicy" xml:space="preserve">
-    <value>Selected quarantine policy</value>
+    <value>Criterio di quarantena selezionato</value>
   </data>
   <data name="MailSecurity.EndUserPermissions" xml:space="preserve">
-    <value>End user permissions</value>
+    <value>Autorizzazioni utente finale</value>
   </data>
   <data name="MailSecurity.EnableEndUserSpamNotifications" xml:space="preserve">
-    <value>Enable end user spam notifications</value>
+    <value>Attiva le notifiche di spam agli utenti</value>
   </data>
   <data name="MailSecurity.NotificationFrequencyDays" xml:space="preserve">
-    <value>Notification frequency (days)</value>
+    <value>Frequenza notifiche (giorni)</value>
   </data>
   <data name="MailSecurity.RetentionDays" xml:space="preserve">
-    <value>Retention days</value>
+    <value>Giorni di conservazione</value>
   </data>
   <data name="MailSecurity.OrganizationBrandingEnabled" xml:space="preserve">
-    <value>Organization branding enabled</value>
+    <value>Marchio dell’organizzazione attivo</value>
   </data>
   <data name="MailSecurity.SaveQuarantinePolicy" xml:space="preserve">
-    <value>Save Quarantine Policy</value>
+    <value>Salva criterio di quarantena</value>
   </data>
   <data name="MailSecurity.OutboundSpam" xml:space="preserve">
-    <value>Outbound Spam</value>
+    <value>Spam in uscita</value>
   </data>
   <data name="MailSecurity.ExtH" xml:space="preserve">
-    <value>Ext / h</value>
+    <value>Est. / h</value>
   </data>
   <data name="MailSecurity.IntH" xml:space="preserve">
-    <value>Int / h</value>
+    <value>Int. / h</value>
   </data>
   <data name="MailSecurity.Day" xml:space="preserve">
-    <value>Day</value>
+    <value>Giorno</value>
   </data>
   <data name="MailSecurity.Action" xml:space="preserve">
-    <value>Action</value>
+    <value>Azione</value>
   </data>
   <data name="MailSecurity.SelectedOutboundSpamPolicy" xml:space="preserve">
-    <value>Selected outbound spam policy</value>
+    <value>Criterio antispam in uscita selezionato</value>
   </data>
   <data name="MailSecurity.RecipientLimitExternalHour" xml:space="preserve">
-    <value>Recipient limit external / hour</value>
+    <value>Limite orario destinatari esterni</value>
   </data>
   <data name="MailSecurity.RecipientLimitInternalHour" xml:space="preserve">
-    <value>Recipient limit internal / hour</value>
+    <value>Limite orario destinatari interni</value>
   </data>
   <data name="MailSecurity.RecipientLimitPerDay" xml:space="preserve">
-    <value>Recipient limit per day</value>
+    <value>Limite giornaliero destinatari</value>
   </data>
   <data name="MailSecurity.ActionWhenThresholdReached" xml:space="preserve">
-    <value>Action when threshold reached</value>
+    <value>Azione al raggiungimento della soglia</value>
   </data>
   <data name="MailSecurity.AutoForwardingMode" xml:space="preserve">
-    <value>Auto forwarding mode</value>
+    <value>Modalità di inoltro automatico</value>
   </data>
   <data name="MailSecurity.SaveOutboundSpamPolicy" xml:space="preserve">
-    <value>Save Outbound Spam Policy</value>
+    <value>Salva criterio antispam in uscita</value>
   </data>
   <data name="MailboxSettings.UpdateHiddenFromAddressListsEnabledOnTheMailbox" xml:space="preserve">
-    <value>Update HiddenFromAddressListsEnabled on the mailbox</value>
+    <value>Aggiorna HiddenFromAddressListsEnabled per la cassetta postale</value>
   </data>
   <data name="MailboxSettings.UpdateOWAEnabledThroughSetCASMailbox" xml:space="preserve">
-    <value>Update OWAEnabled through Set-CASMailbox</value>
+    <value>Aggiorna OWAEnabled tramite Set-CASMailbox</value>
   </data>
   <data name="MailboxSettings.AllowsAccessThroughOutlookOnTheWebForTheSelectedMailbox" xml:space="preserve">
-    <value>Allows access through Outlook on the web for the selected mailbox.</value>
+    <value>Consente l’accesso alla cassetta postale da Outlook sul web.</value>
   </data>
   <data name="MailboxSettings.UpdateActiveSyncEnabledThroughSetCASMailbox" xml:space="preserve">
-    <value>Update ActiveSyncEnabled through Set-CASMailbox</value>
+    <value>Aggiorna ActiveSyncEnabled tramite Set-CASMailbox</value>
   </data>
   <data name="MailboxSettings.ControlsSynchronizationForExchangeActiveSyncMobileClients" xml:space="preserve">
-    <value>Controls synchronization for Exchange ActiveSync mobile clients.</value>
+    <value>Controlla la sincronizzazione dei dispositivi mobili Exchange ActiveSync.</value>
   </data>
   <data name="MailboxSettings.UpdateMAPIEnabledThroughSetCASMailbox" xml:space="preserve">
-    <value>Update MAPIEnabled through Set-CASMailbox</value>
+    <value>Aggiorna MAPIEnabled tramite Set-CASMailbox</value>
   </data>
   <data name="MailboxSettings.AllowsOrBlocksOutlookDesktopAndMAPIOverHTTPAccessForTheMailbox" xml:space="preserve">
-    <value>Allows or blocks Outlook desktop and MAPI over HTTP access for the mailbox.</value>
+    <value>Consente o blocca l’accesso da Outlook desktop e MAPI su HTTP.</value>
   </data>
   <data name="MailboxSettings.POP" xml:space="preserve">
     <value>POP</value>
   </data>
   <data name="MailboxSettings.UpdatePopEnabledThroughSetCASMailbox" xml:space="preserve">
-    <value>Update PopEnabled through Set-CASMailbox</value>
+    <value>Aggiorna PopEnabled tramite Set-CASMailbox</value>
   </data>
   <data name="MailboxSettings.AllowsMessageDownloadThroughPOP" xml:space="preserve">
-    <value>Allows message download through POP.</value>
+    <value>Consente di scaricare i messaggi tramite POP.</value>
   </data>
   <data name="MailboxSettings.IMAP" xml:space="preserve">
     <value>IMAP</value>
   </data>
   <data name="MailboxSettings.UpdateImapEnabledThroughSetCASMailbox" xml:space="preserve">
-    <value>Update ImapEnabled through Set-CASMailbox</value>
+    <value>Aggiorna ImapEnabled tramite Set-CASMailbox</value>
   </data>
   <data name="MailboxSettings.AllowsAccessToMessagesThroughIMAP" xml:space="preserve">
-    <value>Allows access to messages through IMAP.</value>
+    <value>Consente di accedere ai messaggi tramite IMAP.</value>
   </data>
   <data name="MailboxSettings.UpdateSmtpClientAuthenticationDisabledThroughSetCASMailbox" xml:space="preserve">
-    <value>Update SmtpClientAuthenticationDisabled through Set-CASMailbox</value>
+    <value>Aggiorna SmtpClientAuthenticationDisabled tramite Set-CASMailbox</value>
   </data>
   <data name="MailboxSettings.IfEnabledBlocksSMTPClientAuthenticationForTheSelectedMailbox" xml:space="preserve">
-    <value>If enabled, blocks SMTP client authentication for the selected mailbox.</value>
+    <value>Se attiva, blocca l’autenticazione dei client SMTP per questa cassetta postale.</value>
   </data>
   <data name="MailboxSettings.OptionsThatCannotBeEditedDependOnTheCapabilitiesDetectedInTheCur" xml:space="preserve">
-    <value>Options that cannot be edited depend on the capabilities detected in the current Exchange session.</value>
+    <value>Le opzioni modificabili dipendono dalle funzionalità rilevate nella sessione Exchange corrente.</value>
   </data>
   <data name="MailboxSettings.EnableOrDisableTheMailboxArchive" xml:space="preserve">
-    <value>Enable or disable the mailbox archive</value>
+    <value>Attiva o disattiva l’archivio della cassetta postale</value>
   </data>
   <data name="MailboxSettings.ArchiveStatus" xml:space="preserve">
-    <value>Archive status:</value>
+    <value>Stato archivio:</value>
   </data>
   <data name="MailboxSettings.ArchiveGUID" xml:space="preserve">
-    <value>Archive GUID:</value>
+    <value>GUID archivio:</value>
   </data>
   <data name="MailboxSettings.PreserveAllContentForLegalHoldPurposes" xml:space="preserve">
-    <value>Preserve all content for legal hold purposes</value>
+    <value>Conserva tutti i contenuti per fini legali</value>
   </data>
   <data name="MailboxSettings.RecordMailboxAccessAndUpdateActivity" xml:space="preserve">
-    <value>Record mailbox access and update activity</value>
+    <value>Registra gli accessi e le modifiche alla cassetta postale</value>
   </data>
   <data name="MailboxSettings.AllowsDeletedItemRecoveryBeyondTheRetentionPeriod" xml:space="preserve">
-    <value>Allows deleted item recovery beyond the retention period</value>
+    <value>Consente di recuperare elementi eliminati oltre il periodo di conservazione</value>
   </data>
   <data name="MailboxSettings.PauseRetentionPolicyProcessing" xml:space="preserve">
-    <value>Pause retention policy processing</value>
+    <value>Sospendi l’elaborazione dei criteri di conservazione</value>
   </data>
   <data name="MailboxSettings.PolicyAssigned" xml:space="preserve">
-    <value>Policy assigned:</value>
+    <value>Criterio assegnato:</value>
   </data>
   <data name="MailboxSettings.Refresh" xml:space="preserve">
     <value>Aggiorna</value>
   </data>
   <data name="MailboxSettings.ReloadTheRetentionPolicyList" xml:space="preserve">
-    <value>Reload the retention policy list</value>
+    <value>Ricarica i criteri di conservazione</value>
   </data>
   <data name="MailboxSettings.TheArchiveIsNotRequiredToAssignARetentionPolicyButItIsRequiredTo" xml:space="preserve">
-    <value>The archive is not required to assign a retention policy, but it is required to apply tags that use the 'MoveToArchive' action.</value>
+    <value>Puoi assegnare un criterio di conservazione anche senza archivio. Per applicare i tag MoveToArchive serve un archivio attivo.</value>
   </data>
   <data name="MailboxSettings.TheMailboxDoesNotHaveAnEnabledArchiveSomeTagsInThisPolicyRequire" xml:space="preserve">
-    <value>⚠ The mailbox does not have an enabled archive: some tags in this policy require the archive mailbox.</value>
+    <value>⚠ L’archivio della cassetta postale è disattivato. Alcuni tag di questo criterio richiedono un archivio attivo.</value>
   </data>
   <data name="MailboxSettings.WarningQuota" xml:space="preserve">
-    <value>Warning quota:</value>
+    <value>Soglia di avviso:</value>
   </data>
   <data name="MailboxSettings.SupportedFormat49GB512MBUnlimited" xml:space="preserve">
-    <value>Supported format: 49 GB, 512 MB, Unlimited</value>
+    <value>Formati ammessi: 49 GB, 512 MB, Unlimited</value>
   </data>
   <data name="MailboxSettings.SendProhibitQuota" xml:space="preserve">
-    <value>Send prohibit quota:</value>
+    <value>Soglia di blocco invio:</value>
   </data>
   <data name="MailboxSettings.SupportedFormat50GB1TBUnlimited" xml:space="preserve">
-    <value>Supported format: 50 GB, 1 TB, Unlimited</value>
+    <value>Formati ammessi: 50 GB, 1 TB, Unlimited</value>
   </data>
   <data name="MailboxSettings.SendReceiveProhibitQuota" xml:space="preserve">
-    <value>Send/receive prohibit quota:</value>
+    <value>Soglia di blocco invio e ricezione:</value>
   </data>
   <data name="MailboxSettings.SupportedFormat51GB1TBUnlimited" xml:space="preserve">
-    <value>Supported format: 51 GB, 1 TB, Unlimited</value>
+    <value>Formati ammessi: 51 GB, 1 TB, Unlimited</value>
   </data>
   <data name="MailboxSettings.UsedSpace" xml:space="preserve">
-    <value>Used space:</value>
+    <value>Spazio utilizzato:</value>
   </data>
   <data name="MailboxSettings.ExchangeOnlineAppliesTheFinalQuotaFormatValidationWhenSaving" xml:space="preserve">
-    <value>Exchange Online applies the final quota format validation when saving.</value>
+    <value>Exchange Online verifica il formato delle quote al salvataggio.</value>
   </data>
   <data name="MailboxSettings.Status" xml:space="preserve">
     <value>Stato:</value>
   </data>
   <data name="MailboxSettings.EnableOrDisableAutomaticRepliesForThisMailbox" xml:space="preserve">
-    <value>Enable or disable automatic replies for this mailbox</value>
+    <value>Attiva o disattiva le risposte automatiche per questa cassetta postale</value>
   </data>
   <data name="MailboxSettings.SetAScheduledActivationPeriod" xml:space="preserve">
-    <value>Set a scheduled activation period</value>
+    <value>Programma il periodo di attivazione</value>
   </data>
   <data name="MailboxSettings.Start" xml:space="preserve">
-    <value>Start:</value>
+    <value>Inizio:</value>
   </data>
   <data name="MailboxSettings.TimeFormatHHMm" xml:space="preserve">
-    <value>Time format: HH:mm</value>
+    <value>Formato ora: HH:mm</value>
   </data>
   <data name="MailboxSettings.End" xml:space="preserve">
-    <value>End:</value>
+    <value>Fine:</value>
   </data>
   <data name="MailboxSettings.InternalMessage" xml:space="preserve">
-    <value>Internal message:</value>
+    <value>Messaggio interno:</value>
   </data>
   <data name="MailboxSettings.ExternalMessage" xml:space="preserve">
-    <value>External message:</value>
+    <value>Messaggio esterno:</value>
   </data>
   <data name="MailboxSettings.ExternalRecipients" xml:space="preserve">
-    <value>External recipients:</value>
+    <value>Destinatari esterni:</value>
   </data>
   <data name="Migration.RefreshBatches" xml:space="preserve">
     <value>Aggiorna batch</value>
@@ -2056,16 +2056,16 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Endpoint</value>
   </data>
   <data name="Migration.Total" xml:space="preserve">
-    <value>Total</value>
+    <value>Totale</value>
   </data>
   <data name="Migration.Synced" xml:space="preserve">
-    <value>Synced</value>
+    <value>Sincronizzati</value>
   </data>
   <data name="Migration.Failed" xml:space="preserve">
-    <value>Failed</value>
+    <value>Non riusciti</value>
   </data>
   <data name="Migration.Updated" xml:space="preserve">
-    <value>Updated</value>
+    <value>Aggiornato</value>
   </data>
   <data name="Migration.LoadMore" xml:space="preserve">
     <value>Carica altro</value>
@@ -2116,7 +2116,7 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Rimuovi</value>
   </data>
   <data name="Migration.LoadingMigrationBatchDetails" xml:space="preserve">
-    <value>Loading migration batch details...</value>
+    <value>Caricamento dettagli del batch di migrazione…</value>
   </data>
   <data name="Migration.EndpointsAndBatchCreation" xml:space="preserve">
     <value>Endpoint e creazione batch</value>
@@ -2137,7 +2137,7 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Server remoto</value>
   </data>
   <data name="Migration.RPCProxy" xml:space="preserve">
-    <value>RPC proxy</value>
+    <value>Proxy RPC</value>
   </data>
   <data name="Migration.EndpointEditor" xml:space="preserve">
     <value>Editor endpoint</value>
@@ -2383,7 +2383,7 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Matrice privilegi minimi</value>
   </data>
   <data name="Tools.TheMatrixValidatesAuthenticationModesGraphScopesAndDetectedCmdle" xml:space="preserve">
-    <value>The matrix validates authentication modes, Graph scopes, and detected cmdlets. Exchange, Purview, and Defender roles still need to be verified in the tenant.</value>
+    <value>La matrice verifica modalità di autenticazione, ambiti Graph e cmdlet rilevati. Verifica nel tenant anche i ruoli Exchange, Purview e Defender.</value>
   </data>
   <data name="Tools.ModuleManagement" xml:space="preserve">
     <value>Gestione moduli</value>
@@ -2404,7 +2404,7 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>ExchangeOnlineManagement </value>
   </data>
   <data name="Tools.MicrosoftGraphBundle" xml:space="preserve">
-    <value>Microsoft Graph bundle </value>
+    <value>Pacchetto Microsoft Graph </value>
   </data>
   <data name="MobileDevices.Refresh" xml:space="preserve">
     <value>Aggiorna</value>
@@ -2452,7 +2452,7 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Criterio cassetta postale</value>
   </data>
   <data name="MobileDevices.PoliciesAreAppliedToTheMailboxAssociatedWithTheSelectedDevice" xml:space="preserve">
-    <value>Policies are applied to the mailbox associated with the selected device.</value>
+    <value>I criteri si applicano alla cassetta postale associata al dispositivo selezionato.</value>
   </data>
   <data name="MobileDevices.AssignPolicy" xml:space="preserve">
     <value>Assegna criterio</value>
@@ -2485,13 +2485,13 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Nome</value>
   </data>
   <data name="PublicFolders.Mail" xml:space="preserve">
-    <value>Mail</value>
+    <value>Posta</value>
   </data>
   <data name="PublicFolders.SMTP" xml:space="preserve">
     <value>SMTP</value>
   </data>
   <data name="PublicFolders.Subfolder" xml:space="preserve">
-    <value>Subfolder</value>
+    <value>Sottocartella</value>
   </data>
   <data name="PublicFolders.LoadMore" xml:space="preserve">
     <value>Carica altro</value>
@@ -2524,13 +2524,13 @@ Prova a riavviare il worker o l'applicazione.</value>
     <value>Ha sottocartelle</value>
   </data>
   <data name="PublicFolders.NoteSavingUpdatesTheNameParentPathMailEnabledStatusAndEmailPrope" xml:space="preserve">
-    <value>Note: saving updates the name, parent path, mail-enabled status, and email properties of the selected public folder.</value>
+    <value>Il salvataggio aggiorna il nome, il percorso padre, l’abilitazione alla posta e le proprietà email della cartella pubblica selezionata.</value>
   </data>
   <data name="PublicFolders.ClientPermissions" xml:space="preserve">
     <value>Autorizzazioni client</value>
   </data>
   <data name="PublicFolders.UserOrGroupThatShouldReceiveTheRole" xml:space="preserve">
-    <value>User or group that should receive the role</value>
+    <value>Utente o gruppo a cui assegnare il ruolo</value>
   </data>
   <data name="PublicFolders.GrantUpdate" xml:space="preserve">
     <value>Concedi / aggiorna</value>

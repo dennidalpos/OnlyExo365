@@ -24,12 +24,12 @@ public sealed class MailboxListViewModelTests
             SelectedMailboxDomain = "contoso.com"
         };
 
-        viewModel.SetNewMailboxPassword("Sup3rSecret!");
+        viewModel.SetNewMailboxPassword(" Sup3rSecret! ");
 
         viewModel.CreateMailboxCommand.Execute(null);
         await worker.CreateMailboxRequested.Task.WaitAsync(TimeSpan.FromSeconds(2));
 
-        Assert.Equal("Sup3rSecret!", worker.LastCreateMailboxRequest?.Password);
+        Assert.Equal(" Sup3rSecret! ", worker.LastCreateMailboxRequest?.Password);
         Assert.False(viewModel.HasNewMailboxPassword);
         Assert.True(viewModel.NewMailboxPasswordClearTrigger > 0);
     }

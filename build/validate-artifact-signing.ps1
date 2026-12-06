@@ -14,32 +14,27 @@ $ProgressPreference = "SilentlyContinue"
 
 . (Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) "signing-helpers.ps1")
 
-function Remove-CertificateFromStore {
-    param(
-        [string]$StorePath,
-        [string]$Thumbprint,
-        [switch]$DeleteKey
-    )
+function New-ValidationPfx {
+    param([string]$Subject, [string]$Destination, [string]$Password)
 
-    if (-not (Test-Path $StorePath)) {
-        return
+    $rsa = [System.Security.Cryptography.RSA]::Create(2048)
+    $cert = $null
+    try {
+        $request = [System.Security.Cryptography.X509Certificates.CertificateRequest]::new(
+            $Subject, $rsa, [System.Security.Cryptography.HashAlgorithmName]::SHA256,
+            [System.Security.Cryptography.RSASignaturePadding]::Pkcs1)
+        $usage = [System.Security.Cryptography.OidCollection]::new()
+        $null = $usage.Add([System.Security.Cryptography.Oid]::new("1.3.6.1.5.5.7.3.3"))
+        $request.CertificateExtensions.Add(
+            [System.Security.Cryptography.X509Certificates.X509EnhancedKeyUsageExtension]::new($usage, $false))
+        $cert = $request.CreateSelfSigned([DateTimeOffset]::UtcNow.AddMinutes(-5), [DateTimeOffset]::UtcNow.AddDays(1))
+        [IO.File]::WriteAllBytes($Destination, $cert.Export("Pfx", $Password))
+        return $cert.Thumbprint
     }
-
-    Get-ChildItem -LiteralPath $StorePath -ErrorAction Stop |
-        Where-Object { $_.Thumbprint -eq $Thumbprint } |
-        ForEach-Object {
-            $removeArguments = @{
-                LiteralPath = $_.PSPath
-                Force = $true
-                ErrorAction = 'Stop'
-            }
-
-            if ($DeleteKey) {
-                $removeArguments.DeleteKey = $true
-            }
-
-            Remove-Item @removeArguments
-        }
+    finally {
+        if ($cert) { $cert.Dispose() }
+        $rsa.Dispose()
+    }
 }
 
 $scriptDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -75,11 +70,11 @@ $temporaryRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("onlyexo365-signin
 $certificatePath = Join-Path $temporaryRoot "validation-signing.pfx"
 $clonedTargets = New-Object System.Collections.Generic.List[string]
 $certificateThumbprint = $null
-$certificatePassword = $null
+
 $TimestampUrl = Resolve-TimestampUrl -Url $TimestampUrl
 
+New-Item -Path $temporaryRoot -ItemType Directory -ErrorAction Stop | Out-Null
 try {
-    New-Item -Path $temporaryRoot -ItemType Directory -Force | Out-Null
 
     Write-Step "Preparing disposable artifact copies for signature validation"
 
@@ -101,68 +96,36 @@ try {
 
     Write-Step "Creating disposable code-signing certificate"
     $certificatePasswordPlain = [guid]::NewGuid().ToString("N") + "!"
-    $certificatePassword = [System.Security.SecureString]::new()
-    foreach ($character in $certificatePasswordPlain.ToCharArray()) {
-        $certificatePassword.AppendChar($character)
-    }
-
-    $certificatePassword.MakeReadOnly()
-
-    $certificate = New-SelfSignedCertificate `
-        -Subject $SignerSubject `
-        -Type Custom `
-        -KeyAlgorithm RSA `
-        -KeyLength 2048 `
-        -HashAlgorithm SHA256 `
-        -KeyExportPolicy Exportable `
-        -CertStoreLocation "Cert:\CurrentUser\My" `
-        -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3") `
-        -NotAfter (Get-Date).AddDays(30)
-
-    if ($null -eq $certificate) {
-        Stop-WithError "Unable to create disposable signing certificate."
-    }
-
-    $certificateThumbprint = $certificate.Thumbprint
-
-    Export-PfxCertificate -Cert $certificate -FilePath $certificatePath -Password $certificatePassword | Out-Null
+    $certificateThumbprint = New-ValidationPfx -Subject $SignerSubject -Destination $certificatePath -Password $certificatePasswordPlain
 
     Write-Info "Disposable certificate thumbprint: $certificateThumbprint"
 
     Write-Step "Signing disposable artifact copies"
+    $global:LASTEXITCODE = 0
     & $signScript `
         -Path $clonedTargets.ToArray() `
         -CertificatePath $certificatePath `
         -CertificatePassword $certificatePasswordPlain `
         -TimestampUrl $TimestampUrl `
         -AllowUntrustedSigner
-
-    if ($LASTEXITCODE -ne 0) {
-        Stop-WithError "Artifact signing validation failed during sign-artifacts execution." $LASTEXITCODE
-    }
+    if ($LASTEXITCODE -ne 0) { throw "Disposable signature validation failed ($LASTEXITCODE)." }
 
     Write-Step "Verifying disposable artifact signatures"
     & $verifyScript `
         -Path $clonedTargets.ToArray() `
         -ExpectedThumbprint $certificateThumbprint `
         -AllowUntrustedSigner
-
-    if ($LASTEXITCODE -ne 0) {
-        Stop-WithError "Artifact signing validation failed during verify-signatures execution." $LASTEXITCODE
-    }
+    if ($LASTEXITCODE -ne 0) { throw "Disposable signature validation failed ($LASTEXITCODE)." }
 
     Write-Success "Disposable artifact signing path validated successfully."
 }
 finally {
-    if ($null -ne $certificatePassword) {
-        $certificatePassword.Dispose()
-    }
-
-    if (-not [string]::IsNullOrWhiteSpace($certificateThumbprint)) {
-        Remove-CertificateFromStore -StorePath "Cert:\CurrentUser\My" -Thumbprint $certificateThumbprint -DeleteKey
-    }
-
     if (Test-Path -LiteralPath $temporaryRoot) {
+        $owned = Get-Item -LiteralPath $temporaryRoot
+        if ($owned.FullName -ne [IO.Path]::GetFullPath($temporaryRoot) -or
+            ($owned.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Refusing cleanup of redirected validation directory."
+        }
         Remove-Item -LiteralPath $temporaryRoot -Recurse -Force -ErrorAction Stop
     }
 }

@@ -125,6 +125,12 @@ public sealed class UiInteractionTests
         palette.Apply(false);
         foreach (var (text, background) in new[]
         {
+            ("PrimaryTextBrush", "TertiaryBackgroundBrush"),
+            ("SecondaryTextBrush", "TertiaryBackgroundBrush"),
+            ("SuccessBrush", "TertiaryBackgroundBrush"),
+            ("WarningBrush", "TertiaryBackgroundBrush"),
+            ("ErrorBrush", "TertiaryBackgroundBrush"),
+            ("InfoBrush", "TertiaryBackgroundBrush"),
             ("PrimaryActionTextBrush", "AccentBrush"),
             ("PrimaryActionTextBrush", "AccentHoverBrush"),
             ("DangerActionTextBrush", "DangerBackgroundBrush"),

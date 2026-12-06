@@ -1,5 +1,7 @@
 <Window x:Class="OnlyExo365.Shell.Views.ConfirmationDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:loc="clr-namespace:OnlyExo365.Shell.Localization"
+        Language="{Binding Language, ConverterCulture=en-US, Source={x:Static loc:LocalizationService.Instance}, Mode=OneWay}"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Background="{DynamicResource PrimaryBackgroundBrush}"
         Foreground="{DynamicResource PrimaryTextBrush}"

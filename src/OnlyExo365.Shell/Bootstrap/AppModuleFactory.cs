@@ -12,11 +12,7 @@ internal static class AppModuleFactory
     {
         // Load locale before ViewModels.
         var preferencesService = new UserPreferencesService();
-        var savedLocale = preferencesService.LoadLocale();
-        if (!string.IsNullOrEmpty(savedLocale))
-        {
-            LocalizationService.Instance.SetLocale(savedLocale);
-        }
+        LocalizationService.Instance.SetLocale(preferencesService.LoadLocale() ?? string.Empty);
 
         var languageSelectionViewModel = new LanguageSelectionViewModel(preferencesService);
 

@@ -592,7 +592,7 @@ public partial class MigrationViewModel
     {
         return string.IsNullOrWhiteSpace(_pendingEndpointPassword)
             ? null
-            : _pendingEndpointPassword.Trim();
+            : _pendingEndpointPassword;
     }
 
     private void ClearEndpointPassword()

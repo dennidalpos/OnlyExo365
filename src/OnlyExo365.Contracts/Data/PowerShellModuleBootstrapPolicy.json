@@ -1,12 +1,12 @@
 {
-  "generatedOn": "2026-10-27",
+  "generatedOn": "2026-12-06",
   "repositoryName": "PSGallery",
   "repositorySourceLocation": "https://www.powershellgallery.com/api/v2",
   "modules": [
     {
       "requestName": "ExchangeOnlineManagement",
       "moduleName": "ExchangeOnlineManagement",
-      "requiredVersion": "3.10.1",
+      "requiredVersion": "3.11.1",
       "aliases": []
     },
     {

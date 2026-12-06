@@ -124,12 +124,12 @@ public sealed class MigrationViewModelTests
         viewModel.EndpointType = "ExchangeRemoteMove";
         viewModel.EndpointRemoteServer = "mail.contoso.com";
         viewModel.EndpointUsername = "admin@contoso.com";
-        viewModel.SetEndpointPassword("Sup3rSecret!");
+        viewModel.SetEndpointPassword(" Sup3rSecret! ");
 
         viewModel.TestEndpointCommand.Execute(null);
         await worker.MigrationEndpointTestRequested.Task.WaitAsync(TimeSpan.FromSeconds(2));
 
-        Assert.Equal("Sup3rSecret!", worker.LastTestMigrationEndpointRequest?.Password);
+        Assert.Equal(" Sup3rSecret! ", worker.LastTestMigrationEndpointRequest?.Password);
         Assert.False(viewModel.HasEndpointPassword);
         Assert.True(viewModel.EndpointPasswordClearTrigger > 0);
     }

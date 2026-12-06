@@ -6,13 +6,13 @@ Windows x64 desktop application (WPF) for administrators and help desks working 
 
 ## Purpose
 
-Inspect tenant data, edit supported settings and export reports: mailboxes, recipients, message trace, mail security and flow, compliance and diagnostics. Availability depends on tenant permissions and discovered capabilities. The interface is in Italian and English.
+Inspect tenant data, edit supported settings and export reports: mailboxes, recipients, message trace, mail security and flow, compliance and diagnostics. Availability depends on tenant permissions and discovered capabilities. The interface supports Italian and English. A saved language takes precedence. Otherwise the app uses Italian if Windows displays Italian and English in all other cases. Switching languages also changes the date and number formats in the interface (it-IT or en-US).
 
 ## Requirements
 
 - Windows x64; the .NET 10 Desktop Runtime for framework-dependent packages (self-contained ones include it).
 - External PowerShell 7.6+ for the interactive Exchange bootstrap, and network access for module installation and cloud operations. Approved module versions are in the [development baseline](docs/development/workflow.md#pinned-baseline).
-- To build: .NET SDK 10.0.403 exactly (`global.json` disables roll-forward) and PowerShell 7.
+- To build: .NET SDK 10.0.404 exactly (`global.json` disables roll-forward) and PowerShell 7.
 
 ## First setup
 

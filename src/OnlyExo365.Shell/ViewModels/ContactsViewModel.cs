@@ -204,6 +204,9 @@ public class ContactsViewModel : ViewModelBase
 
     public string StatusText => Loc.GetFormat("Ui.InventoryFormat", Contacts.Count, TotalCount, Loc.Get("Noun.Contacts"));
 
+    private long _detailsVersion;
+    internal Task DetailsLoad { get; private set; } = Task.CompletedTask;
+
     public ContactListItemDto? SelectedContact
     {
         get => _selectedContact;
@@ -218,7 +221,7 @@ public class ContactsViewModel : ViewModelBase
             }
             if (SetProperty(ref _selectedContact, value) && value != null)
             {
-                _ = LoadDetailsAsync(value);
+                DetailsLoad = LoadDetailsAsync(value);
             }
         }
     }
@@ -546,8 +549,9 @@ public class ContactsViewModel : ViewModelBase
 
     private async Task LoadDetailsAsync(ContactListItemDto selected)
     {
-        var selectedIdentity = selected.Identity;
-        var selectedKind = selected.ContactKind;
+        var version = ++_detailsVersion;
+        bool IsCurrent() => version == _detailsVersion && ReferenceEquals(SelectedContact, selected);
+
         ErrorMessage = null;
 
         _detailsLoadingCount++;
@@ -562,16 +566,11 @@ public class ContactsViewModel : ViewModelBase
                 },
                 cancellationToken: CancellationToken.None);
 
+            if (!IsCurrent()) return;
+
             if (!result.IsSuccess || result.Value == null)
             {
                 ErrorMessage = result.Error?.Message ?? Loc.Get("Presentation.UnableToLoadContactDetails");
-                return;
-            }
-
-            if (SelectedContact == null ||
-                !string.Equals(SelectedContact.Identity, selectedIdentity, StringComparison.OrdinalIgnoreCase) ||
-                !string.Equals(SelectedContact.ContactKind, selectedKind, StringComparison.OrdinalIgnoreCase))
-            {
                 return;
             }
 
@@ -579,7 +578,7 @@ public class ContactsViewModel : ViewModelBase
         }
         catch (Exception ex)
         {
-            ErrorMessage = ex.Message;
+            if (IsCurrent()) ErrorMessage = ex.Message;
         }
         finally
         {
@@ -751,8 +750,13 @@ public class ContactsViewModel : ViewModelBase
 
         if (match != null)
         {
-            SelectedContact = match;
-            await LoadDetailsAsync(match);
+            if (ReferenceEquals(SelectedContact, match))
+                DetailsLoad = LoadDetailsAsync(match);
+            else
+                SelectedContact = match;
+
+            if (ReferenceEquals(SelectedContact, match))
+                await DetailsLoad;
         }
     }
 
@@ -785,7 +789,7 @@ public class ContactsViewModel : ViewModelBase
     {
         return string.IsNullOrWhiteSpace(_pendingMailUserPassword)
             ? null
-            : _pendingMailUserPassword.Trim();
+            : _pendingMailUserPassword;
     }
 
     private void ClearMailUserPassword()

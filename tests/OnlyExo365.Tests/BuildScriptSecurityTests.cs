@@ -66,7 +66,8 @@ public sealed class BuildScriptSecurityTests
         Assert.DoesNotContain("CurrentUser\\Root", script, StringComparison.Ordinal);
         Assert.DoesNotContain("CurrentUser\\TrustedPublisher", script, StringComparison.Ordinal);
         Assert.Contains("-AllowUntrustedSigner", script, StringComparison.Ordinal);
-        Assert.Contains("Remove-CertificateFromStore -StorePath \"Cert:\\CurrentUser\\My\" -Thumbprint $certificateThumbprint -DeleteKey", script, StringComparison.Ordinal);
+        Assert.DoesNotContain("Cert:", script, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("CreateSelfSigned", script, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -264,7 +265,7 @@ public sealed class BuildScriptSecurityTests
         var modules = document.RootElement.GetProperty("modules").EnumerateArray().ToArray();
         Assert.Contains(modules, module =>
             module.GetProperty("moduleName").GetString() == "ExchangeOnlineManagement" &&
-            module.GetProperty("requiredVersion").GetString() == "3.10.1");
+            module.GetProperty("requiredVersion").GetString() == "3.11.1");
         Assert.Contains(modules, module =>
             module.GetProperty("moduleName").GetString() == "Microsoft.Graph.Authentication" &&
             module.GetProperty("requiredVersion").GetString() == "2.41.2");

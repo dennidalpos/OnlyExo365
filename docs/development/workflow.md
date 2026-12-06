@@ -5,13 +5,17 @@
 | Component | Repository requirement / source |
 | --- | --- |
 | Platform | Windows x64; packaging defaults to win-x64 |
-| .NET SDK | 10.0.403 exactly; [global.json](../../global.json), roll-forward disabled |
+| .NET SDK | 10.0.404 exactly; [global.json](../../global.json), roll-forward disabled |
 | Target frameworks | .NET 10; Windows target for Shell/Tests |
 | Worker PowerShell SDK | 7.6.9; [Worker project](../../src/OnlyExo365.Worker/OnlyExo365.Worker.csproj) |
 | Worker cryptography packages | Xml/Pkcs 10.0.14 transitively through PowerShell SDK; Contracts ProtectedData 10.0.14; [audit](../audits/2026-10-27-application-audit.md) |
 | External PowerShell | Scripts declare 7.0; Exchange bootstrap and tenant validation require 7.6+ |
-| Approved modules | EXO 3.10.1; Graph Authentication, Users, Users.Actions, Identity.DirectoryManagement 2.41.2; [canonical policy](../../src/OnlyExo365.Contracts/Data/PowerShellModuleBootstrapPolicy.json) |
+| Approved modules | EXO 3.11.1; Graph Authentication, Users, Users.Actions, Identity.DirectoryManagement 2.41.2; [canonical policy](../../src/OnlyExo365.Contracts/Data/PowerShellModuleBootstrapPolicy.json) |
 | Installer compiler | Inno Setup 6; shared release CI pins 6.7.1 |
+
+EXO 3.11.1 includes Pkcs 10.0.13 in its netCore folder. EXO 3.10.1 included 10.0.0, affected by [GHSA-846f-f764-76mx](https://github.com/advisories/GHSA-846f-f764-76mx) and [GHSA-2fmv-rv2c-59x7](https://github.com/advisories/GHSA-2fmv-rv2c-59x7). Install the approved module through Tools before connecting. Do not replace DLLs in existing modules.
+
+To verify import and CMS without a tenant, expose the approved module on the process PSModulePath, set ONLYEXO365_TEST_EXO_IMPORT to 1 and run the WorkerCmsUsesPatchedPkcs test. It reports the loaded assembly and checks the bundled version separately. The WPF test host can resolve a different assembly from the standalone Worker.
 
 Keep the installed .NET 10 Desktop Runtime patched independently of the pinned build SDK. NuGet package updates do not update the host runtime or external PowerShell installation. Tests use xUnit 4.0.2 with StaFact 4.0.24, adapter 4.0.1 and `xunit.v3.core.mtp-off`: VSTest and coverage remain enabled; test parallelism is disabled through `ParallelizationAttribute`.
 

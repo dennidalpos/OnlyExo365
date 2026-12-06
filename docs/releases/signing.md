@@ -10,7 +10,9 @@ The [signed-release workflow](../../.github/workflows/release-signed.yml) runs t
 | `build/verify-signatures.ps1` | Validate signatures and optional expected thumbprint |
 | `build/validate-artifact-signing.ps1` | Sign/timestamp/verify disposable copies with a temporary certificate |
 
-Disposable validation preserves source hashes and deletes only its own certificate thumbprint/private key. It adds no trust roots and does not establish trusted release signatures. Existing same-subject certificates survive; cleanup failure is reported.
+PowerShell signs in process. SignTool adds the RFC 3161 timestamp without receiving the PFX password. A missing timestamp fails verification. Run disposable validation before releasing with this signing path.
+
+Disposable validation preserves source hashes and creates a one-day certificate in memory and exports an encrypted PFX only in its disposable directory. The certificate and RSA handles are disposed and the directory is removed on exit. It adds no trust roots and does not establish trusted release signatures. Existing same-subject certificates survive; cleanup failure is reported.
 
 Isolated reinstall must compare Shell/Worker SHA256 with publish and require valid installed EXE signatures matching signed setup. The generated Inno uninstaller is excluded. Unsigned smoke packages report `installed_signatures_confirmed=false`. Trusted installed-payload qualification is unverified; see [qualification](../development/qualification.md).
 

@@ -34,7 +34,7 @@ public sealed class AuditRemediationRegressionTests
     public async Task ModuleFallbackDownload_CancelsBlockedHttpWithoutTouchingUserModules()
     {
         using var fixture = new LocalPowerShellFixture();
-        var root = Path.Combine(Path.GetTempPath(), "OnlyExo365.Tests", Guid.NewGuid().ToString("N"));
+        var root = TestPathHelper.NewFixturePath();
         using var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(8));
@@ -58,7 +58,6 @@ public sealed class AuditRemediationRegressionTests
         finally
         {
             cancellation.Cancel();
-            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
         }
     }
 

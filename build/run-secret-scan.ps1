@@ -3,7 +3,7 @@
 [CmdletBinding()]
 param(
     [string]$SourcePath = ".",
-    [string]$ReportPath = "artifacts/security/gitleaks.sarif",
+    [string]$ReportPath,
     [string]$GitleaksVersion = "8.30.1",
     [switch]$DownloadIfMissing = $true,
     [string]$ToolManifestPath = "build/tool-manifest.json"
@@ -16,6 +16,10 @@ $scriptDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repositoryRoot = Split-Path -Parent $scriptDirectory
 
 . (Join-Path $repositoryRoot "scripts\internal\common.ps1")
+
+if (-not $PSBoundParameters.ContainsKey('ReportPath')) {
+    $ReportPath = Get-ArtifactReportPath $repositoryRoot 'security' 'gitleaks.sarif'
+}
 
 function Get-FileSha256 {
     param([string]$Path)
@@ -196,7 +200,11 @@ $resolvedSourcePath = Resolve-RepositoryPath -RepositoryRoot $repositoryRoot -Pa
 $resolvedReportPath = Resolve-RepositoryPath -RepositoryRoot $repositoryRoot -PathValue $ReportPath
 $resolvedToolManifestPath = Resolve-RepositoryPath -RepositoryRoot $repositoryRoot -PathValue $ToolManifestPath
 $reportDirectory = Split-Path -Parent $resolvedReportPath
-$cacheDirectory = Join-Path ([System.IO.Path]::GetTempPath()) "onlyexo365-security-tools"
+$cacheDirectory = if (Test-IsCiBuild) {
+    Join-Path ([IO.Path]::GetTempPath()) "onlyexo365-security-tools"
+} else {
+    Join-Path (Get-ArtifactsRoot $repositoryRoot) "tools/gitleaks"
+}
 
 if (-not (Test-Path $resolvedSourcePath)) {
     Stop-WithError "Source path not found: $resolvedSourcePath"

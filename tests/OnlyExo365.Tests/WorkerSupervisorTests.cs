@@ -7,7 +7,7 @@ public class WorkerSupervisorTests
     [Fact]
     public void ResolveWorkerPath_UsesBaseDirectoryForRelativeConfiguredPath()
     {
-        var baseDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        var baseDirectory = TestPathHelper.NewFixturePath();
 
         var resolvedPath = WorkerSupervisor.ResolveWorkerPath(
             configuredWorkerPath: Path.Combine("workers", "OnlyExo365.Worker.exe"),
@@ -21,7 +21,7 @@ public class WorkerSupervisorTests
     [Fact]
     public void ResolveWorkerPath_UsesDefaultWorkerExecutableNameWhenConfigurationIsMissing()
     {
-        var baseDirectory = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        var baseDirectory = TestPathHelper.NewFixturePath();
 
         var resolvedPath = WorkerSupervisor.ResolveWorkerPath(
             configuredWorkerPath: null,

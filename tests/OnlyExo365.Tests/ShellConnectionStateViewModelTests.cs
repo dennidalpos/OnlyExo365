@@ -11,9 +11,9 @@ using System.ComponentModel;
 
 namespace OnlyExo365.Tests;
 
-public sealed class ShellConnectionStateViewModelTests : IDisposable
+public sealed class ShellConnectionStateViewModelTests
 {
-    private readonly string _tempDirectory = Path.Combine(Path.GetTempPath(), "OnlyExo365.Tests", Guid.NewGuid().ToString("N"));
+    private readonly string _tempDirectory = TestPathHelper.NewFixturePath();
 
     [WpfFact]
     public async Task SetWorkerConsoleVisibilityCommand_UpdatesStateAndLogsOnSuccess()
@@ -216,19 +216,6 @@ public sealed class ShellConnectionStateViewModelTests : IDisposable
         Assert.False(viewModel.CanToggleWorkerConsole);
     }
 
-    public void Dispose()
-    {
-        try
-        {
-            if (Directory.Exists(_tempDirectory))
-            {
-                Directory.Delete(_tempDirectory, recursive: true);
-            }
-        }
-        catch
-        {
-        }
-    }
 
     private ShellConnectionStateViewModel CreateViewModel(
         WorkerConsoleConnectionWorkerServiceStub workerService,

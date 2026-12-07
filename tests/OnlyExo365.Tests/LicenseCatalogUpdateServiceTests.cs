@@ -57,7 +57,7 @@ public class LicenseCatalogUpdateServiceTests
 
     private sealed class Fixture : IDisposable
     {
-        private readonly string _path = Path.Combine(Path.GetTempPath(), "OnlyExo365.Tests", Guid.NewGuid().ToString("N"));
+        private readonly string _path = TestPathHelper.NewFixturePath();
         public FakeClock Clock { get; } = new();
         public FakeHttp Http { get; } = new();
         public PresentationSkuNameResolver Resolver { get; } = new();
@@ -73,7 +73,7 @@ public class LicenseCatalogUpdateServiceTests
             _downloader = new LicenseCatalogDownloader(config, _client);
             Service = new(config, Store, _downloader, Resolver, Clock);
         }
-        public void Dispose() { Service.Dispose(); _downloader.Dispose(); _client.Dispose(); if (Directory.Exists(_path)) Directory.Delete(_path, true); }
+        public void Dispose() { Service.Dispose(); _downloader.Dispose(); _client.Dispose(); }
     }
 
     private sealed class FakeHttp : HttpMessageHandler

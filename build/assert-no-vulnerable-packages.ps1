@@ -4,7 +4,7 @@
 param(
     [string]$SolutionPath = "OnlyExo365.sln",
     [switch]$IncludeTransitive = $true,
-    [string]$ReportPath = "artifacts/security/nuget-vulnerabilities.json",
+    [string]$ReportPath,
     [switch]$LockedMode = $true
 )
 
@@ -15,6 +15,10 @@ $scriptDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repositoryRoot = Split-Path -Parent $scriptDirectory
 
 . (Join-Path $repositoryRoot "scripts\internal\common.ps1")
+
+if (-not $PSBoundParameters.ContainsKey('ReportPath')) {
+    $ReportPath = Get-ArtifactReportPath $repositoryRoot 'security' 'nuget-vulnerabilities.json'
+}
 
 function Get-SolutionProjectPaths {
     param([string]$SolutionPath)
@@ -48,6 +52,7 @@ function Invoke-SolutionRestoreForPackageInspection {
     $restoreArguments = @(
         "restore",
         $SolutionPath,
+        "--artifacts-path", (Get-BuildArtifactsPath $repositoryRoot),
         "--verbosity",
         "minimal"
     )
@@ -151,7 +156,15 @@ foreach ($projectPath in $projectPaths) {
         $arguments += "--include-transitive"
     }
 
-    $rawOutput = & dotnet @arguments
+    # Package listing resolves project.assets.json through MSBuild.
+    $previousArtifactsPath = $env:ArtifactsPath
+    try {
+        $env:ArtifactsPath = Get-BuildArtifactsPath $repositoryRoot
+        $rawOutput = & dotnet @arguments --no-restore
+    }
+    finally {
+        $env:ArtifactsPath = $previousArtifactsPath
+    }
     if ($LASTEXITCODE -ne 0) {
         Stop-WithError "dotnet list package --vulnerable failed for project $projectPath (exit code: $LASTEXITCODE)" $LASTEXITCODE
     }

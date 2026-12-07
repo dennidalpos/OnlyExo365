@@ -42,7 +42,34 @@ function Invoke-Clean([string]$Root, [string[]]$Arguments = @()) {
 }
 
 switch -Wildcard ($Scenario) {
+    'local-output-layout' {
+        foreach ($marker in 'CI','GITHUB_ACTIONS','TF_BUILD','BUILD_BUILDID','JENKINS_URL') {
+            [Environment]::SetEnvironmentVariable($marker, $null, 'Process')
+        }
+        $clone = New-Clone @('build/clean.ps1')
+        $env:ONLYEXO365_OUTPUT_ROOT = Join-Path $ScratchRoot 'output override'
+        $root = Initialize-ArtifactsLayout $clone
+        $other = Get-ArtifactsRoot $RepositoryRoot
+        Assert-Contract ((Test-PathWithinRoot $root $env:ONLYEXO365_OUTPUT_ROOT) -and $root -ne $other) 'Checkout isolation failed.'
+        Assert-Contract ((Split-Path -Leaf $root) -eq [Runtime.InteropServices.RuntimeInformation]::RuntimeIdentifier) 'Runtime isolation failed.'
+        $evidence = Join-Path (New-ArtifactScratchDirectory $clone 'probe') 'marker'
+        New-Marker $evidence
+        New-Marker (Join-Path $root 'build/generated.txt')
+        New-Marker (Join-Path $clone 'artifacts/build/historical.txt')
+        Assert-Contract ((Invoke-Clean $clone @('-DryRun','-SkipDotNetClean')) -eq 0) ($cleanOutput -join "`n")
+        Assert-Contract (Test-Path (Join-Path $root 'build/generated.txt')) 'Dry run modified build.'
+        Assert-Contract ((Invoke-Clean $clone @('-SkipDotNetClean')) -eq 0) ($cleanOutput -join "`n")
+        Assert-Contract (-not (Test-Path (Join-Path $root 'build/generated.txt'))) 'Explicit clean did not remove generated build.'
+        Assert-Contract ((Test-Path $evidence) -and (Test-Path (Join-Path $clone 'artifacts/build/historical.txt'))) 'Clean removed evidence or historical files.'
+        foreach ($invalid in @('relative', $clone)) {
+            $env:ONLYEXO365_OUTPUT_ROOT = $invalid
+            $refused = $false
+            try { $null = Get-ArtifactsRoot $clone } catch { $refused = $true }
+            Assert-Contract $refused 'Unsafe local root accepted.'
+        }
+    }
     'clean-*' {
+        $env:CI = 'true' # Exercise the checkout layout used by release CI.
         $clone = New-Clone @('build/clean.ps1')
         $generated = Join-Path $clone 'artifacts/build/file.txt'
         New-Marker $generated
@@ -81,8 +108,9 @@ switch -Wildcard ($Scenario) {
                 [IO.Directory]::Delete((Join-Path $clone 'artifacts/build/link'))
             }
             'clean-tracked-output' {
-                & git -C $clone init --quiet
-                & git -C $clone add -f artifacts/build/file.txt
+                & git -c core.longpaths=true -C $clone init --quiet
+                if ($LASTEXITCODE) { throw 'Fixture git init failed.' }
+                & git -c core.longpaths=true -C $clone add -f artifacts/build/file.txt
                 if ($LASTEXITCODE) { throw 'Fixture git setup failed.' }
                 Assert-Contract ((Invoke-Clean $clone @('-SkipDotNetClean')) -ne 0) 'Cleanup accepted tracked output.'
                 Assert-Contract (Test-Path -LiteralPath $generated) 'Tracked output removed.'
@@ -147,8 +175,7 @@ switch -Wildcard ($Scenario) {
         if ($state.ContainsKey('BackupRoot')) {
             # Fixture owns this root and unrecovered data.
             $tempRoot = [IO.Path]::GetFullPath($state.BackupRoot)
-            Assert-Contract ($tempRoot.StartsWith([IO.Path]::GetTempPath(), [StringComparison]::OrdinalIgnoreCase) -and (Split-Path -Leaf $tempRoot).StartsWith('onlyexo365-localdata-backup-')) 'Unexpected fixture backup location.'
-            [IO.Directory]::Delete($tempRoot, $true)
+            Assert-Contract ((Test-PathWithinRoot $tempRoot (Join-Path (Get-ArtifactsRoot $RepositoryRoot) 'scratch')) -and (Split-Path -Leaf $tempRoot).StartsWith('localdata-backup-')) 'Unexpected fixture backup location.'
         }
     }
     'owned-process-cleanup' {
@@ -295,6 +322,7 @@ switch -Wildcard ($Scenario) {
         }
     }
     'reproducibility-evidence' {
+        $env:CI = 'true'
         $clone = New-Clone @('build/verify-package-reproducibility.ps1','build/clean.ps1')
         New-Marker (Join-Path $clone 'artifacts/security/scan.json')
         @'
@@ -308,8 +336,10 @@ foreach ($directory in @('publish','packages')) {
 '@ | Set-Content -LiteralPath (Join-Path $clone 'scripts/pack.ps1')
         $output = @(& pwsh -NoProfile -File (Join-Path $clone 'build/verify-package-reproducibility.ps1') 2>&1)
         Assert-Contract ($LASTEXITCODE -eq 0) ($output -join "`n")
-        foreach ($path in @('artifacts/security/scan.json','artifacts/reproducibility/snapshots/run-1/publish/file.txt','artifacts/reproducibility/snapshots/run-2/publish/file.txt')) {
-            Assert-Contract (Test-Path (Join-Path $clone $path)) "Reproducibility removed evidence: $path"
+        $report = Get-Content (Join-Path $clone 'artifacts/reproducibility/package-reproducibility.json') -Raw | ConvertFrom-Json
+        Assert-Contract (Test-Path (Join-Path $clone 'artifacts/security/scan.json')) 'Security report was removed.'
+        foreach ($iteration in 1,2) {
+            Assert-Contract (Test-Path (Join-Path $report.snapshots "run-$iteration/publish/file.txt")) "Missing snapshot $iteration"
         }
     }
     default { throw "Unknown scenario: $Scenario" }

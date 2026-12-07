@@ -8,12 +8,12 @@ Regenerate Release payload/setup from current source before qualification. Use a
 
 ```powershell
 pwsh ./scripts/pack.ps1 -Configuration Release -LockedMode -RuntimeIdentifier win-x64
-pwsh ./build/run-smoke-tests.ps1 -PublishPath artifacts/publish -SetupExePath artifacts/packages/OnlyExo365.Setup.exe -ReportPath artifacts/smoke/smoke-report.json
+pwsh ./build/run-smoke-tests.ps1
 ```
 
 Smoke checks publish completeness, offline Shell/Worker startup, authenticated IPC, logs and console toggle, then real install/reinstall/uninstall by default. It rejects an existing installation before backing up default product data. `-SkipRealInstall` omits installer qualification. Reinstall checks installed Shell/Worker hashes against publish and, for signed setup, valid signatures with the same signer. Check preserved exports/unknown files and removed installed payload.
 
-Backup entries/hashes are written atomically before moves. Restore validates backups, separates smoke-created data and verifies original hashes. Any incomplete recovery fails and retains backup/manifest; only an empty recovered root is removed. Packaging or disposable signing alone does not qualify this flow. See [signing](../releases/signing.md).
+Backup entries/hashes are written atomically before moves. Restore validates backups, separates smoke-created data and verifies original hashes. An incomplete recovery retains its backup and manifest. Successful recovery also retains its manifest under the resolved scratch root. Packaging or disposable signing alone does not qualify this flow. See [signing](../releases/signing.md).
 
 ## Dedicated test tenant
 

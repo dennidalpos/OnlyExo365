@@ -6,7 +6,7 @@ Requirements are in [workflow](../development/workflow.md). Run from repository 
 pwsh ./scripts/pack.ps1 -Configuration Release -LockedMode -RuntimeIdentifier win-x64
 ```
 
-Outputs: `artifacts/publish/win-x64/` and `artifacts/packages/OnlyExo365.Setup.exe`. Default packaging is framework-dependent and requires .NET 10 Desktop Runtime; `-SelfContained` includes the runtime. Pack defaults to `Clean=false`, but publishing rebuilds the publish tree; prepare release assets afterward.
+The resolved output root contains `publish/win-x64/` and `packages/OnlyExo365.Setup.exe`. Default packaging is framework-dependent and requires .NET 10 Desktop Runtime; `-SelfContained` includes the runtime. Pack defaults to `Clean=false`, but publishing rebuilds the publish tree; prepare release assets afterward.
 
 For unsigned reproducibility:
 
@@ -14,7 +14,7 @@ For unsigned reproducibility:
 pwsh ./build/verify-package-reproducibility.ps1 -Configuration Release -RuntimeIdentifier win-x64
 ```
 
-The two snapshots/reports are retained under `artifacts/reproducibility`; prior test/security evidence survives bounded clean. Timestamped signed-package reproducibility is outside this comparison.
+The two snapshots/reports are retained under `reproducibility`; prior test/security evidence survives bounded clean. Timestamped signed-package reproducibility is outside this comparison.
 
 Prepare an already-packaged release bundle:
 
@@ -22,7 +22,7 @@ Prepare an already-packaged release bundle:
 pwsh ./scripts/agents/publish.ps1 -ReleaseTag vX.Y.Z -RuntimeIdentifier win-x64
 ```
 
-Replace `vX.Y.Z` with the intended tag. Under `artifacts/publish/release-assets/`: `OnlyExo365-<tag>-win-x64-publish.zip`, `-setup.exe`, `.sha256`, `-assets.json`. The helper prepares files; release workflows perform GitHub upload.
+Replace `vX.Y.Z` with the intended tag. Under `publish/release-assets/`: `OnlyExo365-<tag>-win-x64-publish.zip`, `-setup.exe`, `.sha256`, `-assets.json`. The helper prepares files; release workflows perform GitHub upload.
 
 ## Installation data contract
 

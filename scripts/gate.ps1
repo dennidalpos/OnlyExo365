@@ -38,6 +38,7 @@ $repositoryRoot = Get-RepositoryRoot -ScriptRoot $PSScriptRoot
 $solutionPath = Get-SolutionPath -RepositoryRoot $repositoryRoot
 $resolvedRuntimeIdentifiers = Resolve-RuntimeIdentifiers -RequestedRuntimeIdentifiers $RuntimeIdentifiers -DefaultRuntimeIdentifiers @("win-x64")
 $primaryRuntimeIdentifier = @($resolvedRuntimeIdentifiers)[0]
+$artifactsRoot = Get-ArtifactsRoot $repositoryRoot
 $startedAt = Get-Date
 
 function Invoke-GateScript {
@@ -65,12 +66,6 @@ Write-Host "Runtime IDs     : $($resolvedRuntimeIdentifiers -join ', ')"
 Write-Host "Locked restore  : $LockedMode"
 Write-Host "Install prereqs : $($InstallPrerequisites.IsPresent)"
 Write-Host "Started at      : $($startedAt.ToString('HH:mm:ss'))"
-
-Write-Step "Cleaning repository outputs"
-Invoke-GateScript `
-    -RelativePath "scripts\clean.ps1" `
-    -Arguments @("-All") `
-    -ErrorMessage "repository clean failed"
 
 Write-Step "Checking prerequisites"
 Assert-WindowsPlatform
@@ -112,7 +107,7 @@ else {
     Write-Step "Running tests"
     Invoke-GateScript `
         -RelativePath "scripts\agents\test.ps1" `
-        -Arguments @("-Configuration", $CompileConfiguration, "-LockedMode:$LockedMode", "-RuntimeIdentifier", $primaryRuntimeIdentifier, "-ResultsDirectory", "artifacts/test-results/unit", "-NoBootstrap", "-NoBuild", "-NoRestore") `
+        -Arguments @("-Configuration", $CompileConfiguration, "-LockedMode:$LockedMode", "-RuntimeIdentifier", $primaryRuntimeIdentifier, "-NoBootstrap", "-NoBuild", "-NoRestore") `
         -ErrorMessage "test gate failed"
 }
 
@@ -122,7 +117,6 @@ if ($SkipSecurityScans) {
 }
 else {
     Write-Step "Running repository validation"
-    New-Item -Path (Join-Path $repositoryRoot "artifacts\security") -ItemType Directory -Force | Out-Null
 
     Invoke-GateScript `
         -RelativePath "build\assert-architecture-constraints.ps1" `
@@ -131,12 +125,12 @@ else {
 
     Invoke-GateScript `
         -RelativePath "build\assert-no-vulnerable-packages.ps1" `
-        -Arguments @("-SolutionPath", $solutionPath, "-ReportPath", "artifacts/security/nuget-vulnerabilities.json") `
+        -Arguments @("-SolutionPath", $solutionPath) `
         -ErrorMessage "NuGet vulnerability gate failed"
 
     Invoke-GateScript `
         -RelativePath "build\run-secret-scan.ps1" `
-        -Arguments @("-SourcePath", ".", "-ReportPath", "artifacts/security/gitleaks.sarif") `
+        -Arguments @("-SourcePath", ".") `
         -ErrorMessage "secret scan gate failed"
 }
 
@@ -171,9 +165,10 @@ else {
     }
 
     if ($RunSigningValidation) {
+        $signingInputs = (Join-Path $artifactsRoot "publish"), (Join-Path $artifactsRoot "packages")
         Invoke-GateScript `
             -RelativePath "build\validate-artifact-signing.ps1" `
-            -Arguments @("-Path", "artifacts/publish", "artifacts/packages") `
+            -Arguments @("-Path", ($signingInputs -join ',')) `
             -ErrorMessage "artifact signing validation gate failed"
     }
     else {
@@ -193,5 +188,5 @@ Write-Host "Duration: $($duration.TotalSeconds.ToString('F1')) seconds" -Foregro
 
 if (-not $SkipPackaging) {
     Write-Host "Publish : $(Get-PublishArtifactsPath -RepositoryRoot $repositoryRoot)" -ForegroundColor Cyan
-    Write-Host "Package : $(Join-Path $repositoryRoot 'artifacts\packages\OnlyExo365.Setup.exe')" -ForegroundColor Cyan
+    Write-Host "Package : $(Join-Path $artifactsRoot 'packages\OnlyExo365.Setup.exe')" -ForegroundColor Cyan
 }

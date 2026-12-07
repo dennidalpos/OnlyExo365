@@ -66,14 +66,13 @@ foreach ($entry in $Path) {
     }
 }
 
-$temporaryRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("onlyexo365-signing-validation-" + [guid]::NewGuid().ToString("N"))
+$temporaryRoot = New-ArtifactScratchDirectory $repositoryRoot 'signing-validation'
 $certificatePath = Join-Path $temporaryRoot "validation-signing.pfx"
 $clonedTargets = New-Object System.Collections.Generic.List[string]
 $certificateThumbprint = $null
 
 $TimestampUrl = Resolve-TimestampUrl -Url $TimestampUrl
 
-New-Item -Path $temporaryRoot -ItemType Directory -ErrorAction Stop | Out-Null
 try {
 
     Write-Step "Preparing disposable artifact copies for signature validation"
@@ -126,7 +125,7 @@ finally {
             ($owned.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
             throw "Refusing cleanup of redirected validation directory."
         }
-        Remove-Item -LiteralPath $temporaryRoot -Recurse -Force -ErrorAction Stop
+        if (Test-Path -LiteralPath $certificatePath) { Remove-Item -LiteralPath $certificatePath -ErrorAction Stop }
     }
 }
 

@@ -6,9 +6,9 @@ using OnlyExo365.Worker;
 
 namespace OnlyExo365.Tests;
 
-public sealed class WorkerConsoleControllerTests : IDisposable
+public sealed class WorkerConsoleControllerTests
 {
-    private readonly string _tempDirectory = Path.Combine(Path.GetTempPath(), "OnlyExo365.Tests", Guid.NewGuid().ToString("N"));
+    private readonly string _tempDirectory = TestPathHelper.NewFixturePath();
     private int _rebindCalls;
 
     public WorkerConsoleControllerTests()
@@ -217,19 +217,6 @@ public sealed class WorkerConsoleControllerTests : IDisposable
         Assert.Contains("Recovered after malformed line", output.ToString(), StringComparison.Ordinal);
     }
 
-    public void Dispose()
-    {
-        try
-        {
-            if (Directory.Exists(_tempDirectory))
-            {
-                Directory.Delete(_tempDirectory, recursive: true);
-            }
-        }
-        catch
-        {
-        }
-    }
 
     private WorkerConsoleController CreateController(FakeWorkerConsoleNativeMethods native, TextWriter? historyOutput = null)
         => new(

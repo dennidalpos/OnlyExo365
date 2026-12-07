@@ -5,6 +5,7 @@ namespace OnlyExo365.Tests;
 public sealed class PowerShellScriptBehaviorTests
 {
     [Theory]
+    [InlineData("local-output-layout")]
     [InlineData("clean-preservation")]
     [InlineData("clean-locked-file")]
     [InlineData("clean-unsafe-target")]
@@ -29,43 +30,33 @@ public sealed class PowerShellScriptBehaviorTests
     public async Task OfflineScriptContracts(string scenario)
     {
         var root = TestPathHelper.GetRepositoryPath(".");
-        var scratch = Path.Combine(root, "artifacts", "powershell-regressions", Guid.NewGuid().ToString("N"));
+        var scratch = TestPathHelper.NewFixturePath();
         Directory.CreateDirectory(scratch);
+        var start = new ProcessStartInfo("pwsh")
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            WorkingDirectory = root
+        };
+        foreach (var arg in new[] { "-NoLogo", "-NoProfile", "-File", Path.Combine(root, "tests", "powershell", "script-regressions.ps1"), "-RepositoryRoot", root, "-ScratchRoot", scratch, "-Scenario", scenario })
+            start.ArgumentList.Add(arg);
+        using var process = Process.Start(start)!;
+        var output = process.StandardOutput.ReadToEndAsync();
+        var error = process.StandardError.ReadToEndAsync();
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
         try
         {
-            var start = new ProcessStartInfo("pwsh")
-            {
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                WorkingDirectory = root
-            };
-            foreach (var arg in new[] { "-NoLogo", "-NoProfile", "-File", Path.Combine(root, "tests", "powershell", "script-regressions.ps1"), "-RepositoryRoot", root, "-ScratchRoot", scratch, "-Scenario", scenario })
-                start.ArgumentList.Add(arg);
-            using var process = Process.Start(start)!;
-            var output = process.StandardOutput.ReadToEndAsync();
-            var error = process.StandardError.ReadToEndAsync();
-            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(90));
-            try
-            {
-                await process.WaitForExitAsync(timeout.Token);
-            }
-            catch (OperationCanceledException)
-            {
-                process.Kill(entireProcessTree: true);
-                throw;
-            }
-            var stdout = await output;
-            Assert.True(process.ExitCode == 0, $"{scenario}: {stdout}\n{await error}");
-            Assert.Contains($"PASS: {scenario}", stdout, StringComparison.Ordinal);
+            await process.WaitForExitAsync(timeout.Token);
         }
-        finally
+        catch (OperationCanceledException)
         {
-            var options = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
-            foreach (var file in Directory.EnumerateFiles(scratch, "*", options))
-                File.SetAttributes(file, File.GetAttributes(file) & ~FileAttributes.ReadOnly);
-            Directory.Delete(scratch, recursive: true);
+            process.Kill(entireProcessTree: true);
+            throw;
         }
+        var stdout = await output;
+        Assert.True(process.ExitCode == 0, $"{scenario}: {stdout}\n{await error}");
+        Assert.Contains($"PASS: {scenario}", stdout, StringComparison.Ordinal);
     }
 }

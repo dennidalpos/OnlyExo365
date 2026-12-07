@@ -100,7 +100,7 @@ public sealed class AppBootstrapCompositionTests
         {
             AutoUpdateMode = CatalogAutoUpdateMode.Disabled,
             CheckOnStartup = false,
-            LocalCachePath = Path.Combine(Path.GetTempPath(), "OnlyExo365.Tests.Bootstrap", Guid.NewGuid().ToString("N"))
+            LocalCachePath = TestPathHelper.NewFixturePath()
         };
         var catalogFileStore = new LicenseCatalogFileStore(catalogConfig);
 #pragma warning disable CA2000 // Catalog service owns the downloader.

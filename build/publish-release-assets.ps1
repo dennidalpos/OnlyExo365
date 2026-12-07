@@ -14,7 +14,7 @@ param(
     [ValidateNotNullOrEmpty()]
     [string]$RuntimeIdentifier = "win-x64",
 
-    [string]$OutputDirectory = "artifacts/publish/release-assets"
+    [string]$OutputDirectory
 )
 
 $ErrorActionPreference = "Stop"
@@ -23,6 +23,10 @@ $scriptDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repositoryRoot = Split-Path -Parent $scriptDirectory
 
 . (Join-Path $repositoryRoot "scripts\internal\common.ps1")
+
+if (-not $PSBoundParameters.ContainsKey('OutputDirectory')) {
+    $OutputDirectory = Join-Path (Get-ArtifactsRoot $repositoryRoot) 'publish/release-assets'
+}
 
 function Resolve-AbsolutePath {
     param([string]$PathValue)
@@ -92,7 +96,7 @@ $zipDestination = Join-Path $resolvedOutputDirectory $zipFileName
 $setupExeDestination = Join-Path $resolvedOutputDirectory $setupExeFileName
 $checksumsPath = Join-Path $resolvedOutputDirectory $checksumsFileName
 $manifestPath = Join-Path $resolvedOutputDirectory $manifestFileName
-$temporaryZipPath = Join-Path ([System.IO.Path]::GetTempPath()) ("onlyexo365-release-assets-" + [guid]::NewGuid().ToString("N") + ".zip")
+$temporaryZipPath = Join-Path (New-ArtifactScratchDirectory $repositoryRoot 'release-assets') $zipFileName
 
 Write-Step "Preparing release assets"
 Write-Info "PublishPath : $resolvedPublishPath"
@@ -118,7 +122,6 @@ if ($publishArchiveInputs.Count -eq 0) {
     Stop-WithError "Publish directory does not contain any files outside the release assets output directory: $resolvedPublishPath"
 }
 
-Remove-Item -Path $temporaryZipPath -Force -ErrorAction SilentlyContinue
 Compress-Archive -Path $publishArchiveInputs -DestinationPath $temporaryZipPath -CompressionLevel Optimal
 Move-Item -Path $temporaryZipPath -Destination $zipDestination -Force
 Copy-Item -Path $resolvedSetupExePath -Destination $setupExeDestination -Force
@@ -162,5 +165,3 @@ if (-not [string]::IsNullOrWhiteSpace($env:GITHUB_ENV)) {
     "RELEASE_ASSET_CHECKSUMS=$checksumsPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
     "RELEASE_ASSET_MANIFEST=$manifestPath" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 }
-
-Remove-Item -Path $temporaryZipPath -Force -ErrorAction SilentlyContinue

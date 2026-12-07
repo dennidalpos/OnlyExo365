@@ -4,13 +4,13 @@ using OnlyExo365.Shell.Services;
 
 namespace OnlyExo365.Tests;
 
-public sealed class GlobalExceptionMonitorTests : IDisposable
+public sealed class GlobalExceptionMonitorTests
 {
     private readonly string _tempDirectory;
 
     public GlobalExceptionMonitorTests()
     {
-        _tempDirectory = Path.Combine(Path.GetTempPath(), "OnlyExo365.Tests", Guid.NewGuid().ToString("N"));
+        _tempDirectory = TestPathHelper.NewFixturePath();
         Directory.CreateDirectory(_tempDirectory);
     }
 
@@ -80,13 +80,6 @@ public sealed class GlobalExceptionMonitorTests : IDisposable
         Assert.Empty(shutdownCodes);
     }
 
-    public void Dispose()
-    {
-        if (Directory.Exists(_tempDirectory))
-        {
-            Directory.Delete(_tempDirectory, recursive: true);
-        }
-    }
 
     private PersistentLogEntry ReadSinglePayload()
     {

@@ -2,9 +2,9 @@
 
 [CmdletBinding()]
 param(
-    [string]$PublishPath = "artifacts/publish",
-    [string]$SetupExePath = "artifacts/packages/OnlyExo365.Setup.exe",
-    [string]$ReportPath = "artifacts/smoke/smoke-report.json",
+    [string]$PublishPath,
+    [string]$SetupExePath,
+    [string]$ReportPath,
     [int]$StartupTimeoutSeconds = 45,
     [int]$StabilityWindowSeconds = 15,
     [int]$LogProbeTimeoutSeconds = 20,
@@ -19,6 +19,16 @@ $scriptDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repositoryRoot = Split-Path -Parent $scriptDirectory
 
 . (Join-Path $repositoryRoot "scripts\internal\common.ps1")
+
+if (-not $PSBoundParameters.ContainsKey('PublishPath')) {
+    $PublishPath = Join-Path (Get-ArtifactsRoot $repositoryRoot) 'publish'
+}
+if (-not $PSBoundParameters.ContainsKey('SetupExePath')) {
+    $SetupExePath = Join-Path (Get-ArtifactsRoot $repositoryRoot) 'packages/OnlyExo365.Setup.exe'
+}
+if (-not $PSBoundParameters.ContainsKey('ReportPath')) {
+    $ReportPath = Get-ArtifactReportPath $repositoryRoot 'smoke' 'smoke-report.json'
+}
 
 function Normalize-FileSystemPath {
     param([string]$PathValue)
@@ -312,7 +322,7 @@ try {
             Stop-WithError "Existing installation detected for '$($report["installer"]["product_name"])'. Real installer smoke tests require a clean host to avoid altering an operator installation."
         }
 
-        $installerSmokeRoot = Join-Path ([System.IO.Path]::GetTempPath()) ("onlyexo365-setup-smoke-" + [guid]::NewGuid().ToString("N"))
+        $installerSmokeRoot = New-ArtifactScratchDirectory $repositoryRoot 'setup-smoke'
         $realInstallRoot = Join-Path $installerSmokeRoot "installed\OnlyExo365"
         New-Item -Path $realInstallRoot -ItemType Directory -Force | Out-Null
         $report["installer"]["install_root"] = $realInstallRoot
@@ -553,9 +563,6 @@ finally {
         catch {
             throw "Smoke test cleanup failed while restoring pre-existing OnlyExo365 local data: $($_.Exception.Message). Backup retained at $($productDataBackup.BackupRoot); manifest: $($productDataBackup.ManifestPath)"
         }
-    }
-    if ($null -ne $installerSmokeRoot -and (Test-Path -LiteralPath $installerSmokeRoot)) {
-        Remove-Item -LiteralPath $installerSmokeRoot -Recurse -Force -ErrorAction Stop
     }
 }
 

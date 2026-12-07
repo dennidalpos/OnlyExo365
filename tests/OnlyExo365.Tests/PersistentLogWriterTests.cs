@@ -5,9 +5,9 @@ using OnlyExo365.Contracts.Messages;
 
 namespace OnlyExo365.Tests;
 
-public sealed class PersistentLogWriterTests : IDisposable
+public sealed class PersistentLogWriterTests
 {
-    private readonly string _tempDirectory = Path.Combine(Path.GetTempPath(), "OnlyExo365.Tests", Guid.NewGuid().ToString("N"));
+    private readonly string _tempDirectory = TestPathHelper.NewFixturePath();
 
     public PersistentLogWriterTests()
     {
@@ -142,18 +142,5 @@ public sealed class PersistentLogWriterTests : IDisposable
         Assert.Equal("ui-20260312.log", summary.RecentErrors[0].FileName);
     }
 
-    public void Dispose()
-    {
-        try
-        {
-            if (Directory.Exists(_tempDirectory))
-            {
-                Directory.Delete(_tempDirectory, recursive: true);
-            }
-        }
-        catch
-        {
-        }
-    }
 }
 

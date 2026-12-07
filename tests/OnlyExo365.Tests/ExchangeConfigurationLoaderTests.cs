@@ -3,9 +3,9 @@ using OnlyExo365.Shell.Services;
 
 namespace OnlyExo365.Tests;
 
-public sealed class ExchangeConfigurationLoaderTests : IDisposable
+public sealed class ExchangeConfigurationLoaderTests
 {
-    private readonly string _tempDirectory = Path.Combine(Path.GetTempPath(), "OnlyExo365.Tests", Guid.NewGuid().ToString("N"));
+    private readonly string _tempDirectory = TestPathHelper.NewFixturePath();
     private readonly string _sharedConfigurationDirectory;
 
     public ExchangeConfigurationLoaderTests()
@@ -301,18 +301,5 @@ public sealed class ExchangeConfigurationLoaderTests : IDisposable
         Assert.Contains("DefaultUsageLocation must be a valid two-letter country/region code.", exception.Message);
     }
 
-    public void Dispose()
-    {
-        try
-        {
-            if (Directory.Exists(_tempDirectory))
-            {
-                Directory.Delete(_tempDirectory, recursive: true);
-            }
-        }
-        catch
-        {
-        }
-    }
 }
 

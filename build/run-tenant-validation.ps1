@@ -3,7 +3,7 @@
 [CmdletBinding()]
 param(
     [string]$ConfigurationPath,
-    [string]$ReportPath = "artifacts/tenant-validation/tenant-validation-report.json",
+    [string]$ReportPath,
     [switch]$SkipGraph = $false,
     [switch]$InstallApprovedModules = $true
 )
@@ -15,6 +15,10 @@ $scriptDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repositoryRoot = Split-Path -Parent $scriptDirectory
 
 . (Join-Path $repositoryRoot "scripts\internal\common.ps1")
+
+if (-not $PSBoundParameters.ContainsKey('ReportPath')) {
+    $ReportPath = Get-ArtifactReportPath $repositoryRoot 'tenant-validation' 'tenant-validation-report.json'
+}
 . (Join-Path $repositoryRoot "build/helpers/cloud-routing.ps1")
 
 function Read-OptionalValue {

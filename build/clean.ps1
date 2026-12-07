@@ -16,7 +16,7 @@ foreach ($target in @(Get-RepositoryCleanupTargets -RepositoryRoot $SolutionDir)
 foreach ($option in @(@{ Name='ExportDirPath'; Value=$ExportDirPath; Root='exports' }, @{ Name='ImportDirPath'; Value=$ImportDirPath; Root='imports' })) {
     if (-not $PSBoundParameters.ContainsKey($option.Name)) { continue }
     $resolved = Resolve-RepositoryPath -RepositoryRoot $SolutionDir -PathValue $option.Value
-    $allowedRoot = Join-Path $SolutionDir "artifacts/$($option.Root)"
+    $allowedRoot = Join-Path (Get-ArtifactsRoot $SolutionDir) $option.Root
     if ([string]::IsNullOrWhiteSpace($resolved) -or -not (Test-PathWithinRoot -CandidatePath $resolved -RootPath $allowedRoot)) {
         throw "$($option.Name) must be within $allowedRoot. External/user-owned directories are not cleanup targets."
     }
@@ -26,7 +26,7 @@ foreach ($option in @(@{ Name='ExportDirPath'; Value=$ExportDirPath; Root='expor
 $trackedPaths = @(Get-TrackedRepositoryPaths -RepositoryRoot $SolutionDir)
 # Validate every target before deleting any output.
 $validatedTargets = @($targets | Sort-Object -Unique | ForEach-Object {
-    Assert-RepositoryCleanupPath -RepositoryRoot $SolutionDir -PathValue $_ -TrackedPaths $trackedPaths
+    Assert-ArtifactCleanupPath -RepositoryRoot $SolutionDir -PathValue $_ -TrackedPaths $trackedPaths
 })
 
 Write-Step 'Cleaning generated repository outputs'
@@ -50,6 +50,6 @@ if (-not $SkipDotNetClean) {
     $solution = Get-SolutionPath -RepositoryRoot $SolutionDir
     if (-not (Test-Path -LiteralPath $solution -PathType Leaf)) { throw "Solution not found: $solution" }
     if ($DryRun) { Write-Info "[DRY-RUN] Would run dotnet clean $solution" }
-    else { Invoke-DotNetCommand -Arguments @('clean',$solution,'--verbosity','minimal') -ErrorMessage 'dotnet clean failed' }
+    else { Invoke-DotNetCommand -Arguments @('clean',$solution,'--artifacts-path',(Get-BuildArtifactsPath $SolutionDir),'--verbosity','minimal') -ErrorMessage 'dotnet clean failed' }
 }
 Write-Success "Clean completed: $deletedCount generated directory target(s). Reports, personal state and default export/import directories preserved."

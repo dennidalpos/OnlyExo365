@@ -103,7 +103,7 @@ public sealed class BuildScriptSecurityTests
     {
         var script = File.ReadAllText(GetRepositoryFilePath("build", "build.ps1"));
         Assert.Contains("build/clean.ps1", script, StringComparison.Ordinal);
-        Assert.Contains("Assert-RepositoryCleanupPath", script, StringComparison.Ordinal);
+        Assert.Contains("Assert-ArtifactCleanupPath", script, StringComparison.Ordinal);
         Assert.DoesNotContain("Stop-Process", script, StringComparison.Ordinal);
     }
     [Fact]
@@ -156,7 +156,7 @@ public sealed class BuildScriptSecurityTests
         Assert.Contains("OnlyExo365.Setup.exe", packScript, StringComparison.Ordinal);
         Assert.DoesNotContain("OnlyExo365.msi", packScript, StringComparison.Ordinal);
 
-        Assert.Contains("[string]$SetupExePath = \"artifacts/packages/OnlyExo365.Setup.exe\"", publishScript, StringComparison.Ordinal);
+        Assert.Contains("$SetupExePath = Join-Path (Get-ArtifactsRoot $repositoryRoot) 'packages/OnlyExo365.Setup.exe'", publishScript, StringComparison.Ordinal);
         Assert.DoesNotContain("[string]$MsiPath", publishScript, StringComparison.Ordinal);
         Assert.DoesNotContain("MSI package not found", publishScript, StringComparison.Ordinal);
     }
@@ -177,7 +177,7 @@ public sealed class BuildScriptSecurityTests
         var script = File.ReadAllText(GetRepositoryFilePath("build", "clean.ps1"));
         Assert.Contains("Get-RepositoryCleanupTargets", script, StringComparison.Ordinal);
         Assert.Contains("Get-TrackedRepositoryPaths", script, StringComparison.Ordinal);
-        Assert.Contains("Assert-RepositoryCleanupPath", script, StringComparison.Ordinal);
+        Assert.Contains("Assert-ArtifactCleanupPath", script, StringComparison.Ordinal);
         Assert.Contains("Remove-Item -LiteralPath", script, StringComparison.Ordinal);
         Assert.DoesNotContain("SilentlyContinue", script, StringComparison.Ordinal);
         Assert.DoesNotContain("Get-ChildItem -Path $SolutionDir -Directory -Recurse", script, StringComparison.Ordinal);
@@ -188,7 +188,7 @@ public sealed class BuildScriptSecurityTests
         var scriptPath = GetRepositoryFilePath("scripts", "gate.ps1");
         var script = File.ReadAllText(scriptPath);
 
-        Assert.Contains("scripts\\clean.ps1", script, StringComparison.Ordinal);
+        Assert.DoesNotContain("scripts\\clean.ps1", script, StringComparison.Ordinal);
         Assert.DoesNotContain("SpecialFolder]::LocalApplicationData", script, StringComparison.Ordinal);
         Assert.DoesNotContain("SpecialFolder]::ApplicationData", script, StringComparison.Ordinal);
         Assert.DoesNotContain("SpecialFolder]::CommonApplicationData", script, StringComparison.Ordinal);
@@ -240,7 +240,7 @@ public sealed class BuildScriptSecurityTests
         var helper = File.ReadAllText(helperPath);
         var combined = string.Concat(script, Environment.NewLine, helper);
 
-        Assert.Contains("[string]$SetupExePath = \"artifacts/packages/OnlyExo365.Setup.exe\"", script, StringComparison.Ordinal);
+        Assert.Contains("$SetupExePath = Join-Path (Get-ArtifactsRoot $repositoryRoot) 'packages/OnlyExo365.Setup.exe'", script, StringComparison.Ordinal);
         Assert.Contains("function Get-UninstallInvocation", helper, StringComparison.Ordinal);
         Assert.Contains("function Resolve-SmokePublishPath", helper, StringComparison.Ordinal);
         Assert.Contains("Setup EXE installation failed", script, StringComparison.Ordinal);
@@ -430,7 +430,7 @@ public sealed class BuildScriptSecurityTests
         var packScript = File.ReadAllText(packScriptPath);
         var testScript = File.ReadAllText(testScriptPath);
 
-        Assert.Contains("[switch]$Clean = $true", buildScript, StringComparison.Ordinal);
+        Assert.DoesNotContain("[switch]$Clean = $true", buildScript, StringComparison.Ordinal);
         Assert.Contains("[switch]$LockedMode = $false", buildScript, StringComparison.Ordinal);
         Assert.Contains("[switch]$NoRestore = $false", buildScript, StringComparison.Ordinal);
         Assert.Contains("[switch]$SelfContained = $false", buildScript, StringComparison.Ordinal);
@@ -481,14 +481,14 @@ public sealed class BuildScriptSecurityTests
         Assert.Contains("global.json pins SDK version", commonScript, StringComparison.Ordinal);
         Assert.Contains("Assert-DotNetSdkPinnedVersion -RepositoryRoot $repositoryRoot", bootstrapScript, StringComparison.Ordinal);
         Assert.Contains("Assert-DotNetSdkPinnedVersion -RepositoryRoot $repositoryRoot", doctorScript, StringComparison.Ordinal);
-        Assert.Contains("$packagesDirectory = Join-Path $repositoryRoot \"artifacts\\\\packages\"", packScript, StringComparison.Ordinal);
+        Assert.Contains("$packagesDirectory = Join-Path (Get-ArtifactsRoot $repositoryRoot) 'packages'", packScript, StringComparison.Ordinal);
         Assert.Contains("OnlyExo365.Setup.exe", packScript, StringComparison.Ordinal);
         Assert.DoesNotContain("OnlyExo365.msi", packScript, StringComparison.Ordinal);
         Assert.Contains("[string]$RuntimeIdentifier = \"win-x64\"", publishScript, StringComparison.Ordinal);
         Assert.Contains("\"-RuntimeIdentifier\", $RuntimeIdentifier", publishScript, StringComparison.Ordinal);
-        Assert.Contains("artifacts/packages/OnlyExo365.Setup.exe", publishScript, StringComparison.Ordinal);
+        Assert.Contains("packages/OnlyExo365.Setup.exe", publishScript, StringComparison.Ordinal);
         Assert.DoesNotContain("artifacts/packages/OnlyExo365.msi", publishScript, StringComparison.Ordinal);
-        Assert.Contains("artifacts/packages/OnlyExo365.Setup.exe", smokeScript, StringComparison.Ordinal);
+        Assert.Contains("packages/OnlyExo365.Setup.exe", smokeScript, StringComparison.Ordinal);
     }
 
     [Fact]

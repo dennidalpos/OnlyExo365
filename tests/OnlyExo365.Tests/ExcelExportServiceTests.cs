@@ -31,45 +31,35 @@ public sealed class ExcelExportServiceTests
     [Fact]
     public void ExportWorkbook_WritesHeadersRowsAndNormalizedSheetName()
     {
-        var tempFile = Path.Combine(Path.GetTempPath(), $"onlyexo365-export-{Guid.NewGuid():N}.xlsx");
+        var tempFile = TestPathHelper.NewFixturePath() + ".xlsx";
 
-        try
-        {
-            ExcelExportService.ExportWorkbook(
-                tempFile,
-                "Mailbox/Access:Report*Export[2026]",
-                ["User", "Mailbox", "FullAccess"],
-                [
-                    ["alex@contoso.com", "shared@contoso.com", "Si"],
-                    ["bianca@contoso.com", "ops@contoso.com", "-"]
-                ]);
+        ExcelExportService.ExportWorkbook(
+            tempFile,
+            "Mailbox/Access:Report*Export[2026]",
+            ["User", "Mailbox", "FullAccess"],
+            [
+                ["alex@contoso.com", "shared@contoso.com", "Si"],
+                ["bianca@contoso.com", "ops@contoso.com", "-"]
+            ]);
 
-            using var spreadsheet = SpreadsheetDocument.Open(tempFile, false);
-            var workbookPart = spreadsheet.WorkbookPart;
-            Assert.NotNull(workbookPart);
-            var workbook = workbookPart!.Workbook;
-            Assert.NotNull(workbook);
-            var sheet = Assert.Single(workbook!.Sheets?.Elements<DocumentFormat.OpenXml.Spreadsheet.Sheet>() ?? []);
-            Assert.Equal("Mailbox-Access-Report-Export-20", sheet.Name?.Value);
+        using var spreadsheet = SpreadsheetDocument.Open(tempFile, false);
+        var workbookPart = spreadsheet.WorkbookPart;
+        Assert.NotNull(workbookPart);
+        var workbook = workbookPart!.Workbook;
+        Assert.NotNull(workbook);
+        var sheet = Assert.Single(workbook!.Sheets?.Elements<DocumentFormat.OpenXml.Spreadsheet.Sheet>() ?? []);
+        Assert.Equal("Mailbox-Access-Report-Export-20", sheet.Name?.Value);
 
-            var worksheetPart = (WorksheetPart)workbookPart.GetPartById(sheet.Id!);
-            Assert.NotNull(worksheetPart.Worksheet);
-            var rows = worksheetPart.Worksheet!.Descendants<DocumentFormat.OpenXml.Spreadsheet.Row>().ToList();
+        var worksheetPart = (WorksheetPart)workbookPart.GetPartById(sheet.Id!);
+        Assert.NotNull(worksheetPart.Worksheet);
+        var rows = worksheetPart.Worksheet!.Descendants<DocumentFormat.OpenXml.Spreadsheet.Row>().ToList();
 
-            Assert.Equal(3, rows.Count);
-            Assert.Equal("User", GetInlineText(rows[0].Elements<DocumentFormat.OpenXml.Spreadsheet.Cell>().ElementAt(0)));
-            Assert.Equal("Mailbox", GetInlineText(rows[0].Elements<DocumentFormat.OpenXml.Spreadsheet.Cell>().ElementAt(1)));
-            Assert.Equal("alex@contoso.com", GetInlineText(rows[1].Elements<DocumentFormat.OpenXml.Spreadsheet.Cell>().ElementAt(0)));
-            Assert.Equal("shared@contoso.com", GetInlineText(rows[1].Elements<DocumentFormat.OpenXml.Spreadsheet.Cell>().ElementAt(1)));
-            Assert.Equal("-", GetInlineText(rows[2].Elements<DocumentFormat.OpenXml.Spreadsheet.Cell>().ElementAt(2)));
-        }
-        finally
-        {
-            if (File.Exists(tempFile))
-            {
-                File.Delete(tempFile);
-            }
-        }
+        Assert.Equal(3, rows.Count);
+        Assert.Equal("User", GetInlineText(rows[0].Elements<DocumentFormat.OpenXml.Spreadsheet.Cell>().ElementAt(0)));
+        Assert.Equal("Mailbox", GetInlineText(rows[0].Elements<DocumentFormat.OpenXml.Spreadsheet.Cell>().ElementAt(1)));
+        Assert.Equal("alex@contoso.com", GetInlineText(rows[1].Elements<DocumentFormat.OpenXml.Spreadsheet.Cell>().ElementAt(0)));
+        Assert.Equal("shared@contoso.com", GetInlineText(rows[1].Elements<DocumentFormat.OpenXml.Spreadsheet.Cell>().ElementAt(1)));
+        Assert.Equal("-", GetInlineText(rows[2].Elements<DocumentFormat.OpenXml.Spreadsheet.Cell>().ElementAt(2)));
     }
 
     [Fact]
@@ -97,24 +87,17 @@ public sealed class ExcelExportServiceTests
     [Fact]
     public void ExportWorkbook_PreservesExistingReportWhenRowsFail()
     {
-        var directory = Path.Combine(Path.GetTempPath(), "OnlyExo365.Tests", Guid.NewGuid().ToString("N"));
+        var directory = TestPathHelper.NewFixturePath();
         Directory.CreateDirectory(directory);
         var destination = Path.Combine(directory, "report.xlsx");
 
-        try
-        {
-            File.WriteAllText(destination, "previous report");
+        File.WriteAllText(destination, "previous report");
 
-            Assert.Throws<InvalidOperationException>(() => ExcelExportService.ExportWorkbook(
-                destination, "Report", ["User"], FailingRows()));
+        Assert.Throws<InvalidOperationException>(() => ExcelExportService.ExportWorkbook(
+            destination, "Report", ["User"], FailingRows()));
 
-            Assert.Equal("previous report", File.ReadAllText(destination));
-            Assert.Equal([destination], Directory.GetFiles(directory));
-        }
-        finally
-        {
-            Directory.Delete(directory, recursive: true);
-        }
+        Assert.Equal("previous report", File.ReadAllText(destination));
+        Assert.Equal([destination], Directory.GetFiles(directory));
 
         static IEnumerable<IReadOnlyList<string?>> FailingRows()
         {

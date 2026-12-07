@@ -5,7 +5,7 @@ param(
     [ValidateSet("Debug", "Release")]
     [string]$Configuration = "Release",
 
-    [switch]$Clean = $true,
+    [switch]$Clean,
 
     [switch]$Publish = $true,
 
@@ -32,24 +32,6 @@ $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RepositoryRoot = Split-Path -Parent $ScriptDir
 
 . (Join-Path $RepositoryRoot "scripts\internal\common.ps1")
-
-function Test-IsCiBuild {
-    $ciMarkers = @(
-        $env:CI,
-        $env:TF_BUILD,
-        $env:GITHUB_ACTIONS,
-        $env:BUILD_BUILDID,
-        $env:JENKINS_URL
-    )
-
-    foreach ($marker in $ciMarkers) {
-        if (-not [string]::IsNullOrWhiteSpace($marker) -and $marker -ne "false" -and $marker -ne "0") {
-            return $true
-        }
-    }
-
-    return $false
-}
 
 function Get-BootstrapModuleVersion {
     param([string]$ModuleName)
@@ -102,7 +84,7 @@ function Invoke-DotNet {
 $IsCiBuild = Test-IsCiBuild
 $SelfContainedMode = [bool]$SelfContained
 $SolutionFile = Get-SolutionPath -RepositoryRoot $RepositoryRoot
-$OutputDir = Join-Path $RepositoryRoot "artifacts"
+$OutputDir = Get-ArtifactsRoot $RepositoryRoot
 $BuildArtifactsDir = Get-BuildArtifactsPath -RepositoryRoot $RepositoryRoot
 $PublishDir = Get-PublishArtifactsPath -RepositoryRoot $RepositoryRoot
 $ExportDir = if ([string]::IsNullOrWhiteSpace($ExportDirPath)) { Join-Path $OutputDir "exports" } else { Resolve-RepositoryPath -RepositoryRoot $RepositoryRoot -PathValue $ExportDirPath }
@@ -151,7 +133,7 @@ if ($Clean) {
     Invoke-RepositoryPowerShellScript -ScriptPath (Join-Path $RepositoryRoot 'build/clean.ps1') `
         -Arguments @('-SkipDotNetClean') -ErrorMessage 'Generated output cleanup failed'
 
-    Invoke-DotNet -Command "clean" -Arguments @($SolutionFile, "-c", $Configuration, "--verbosity", "minimal") -ErrorMessage "Clean failed"
+    Invoke-DotNet -Command "clean" -Arguments @($SolutionFile, "-c", $Configuration, "--artifacts-path", $BuildArtifactsDir, "--verbosity", "minimal") -ErrorMessage "Clean failed"
     Write-Success "Solution cleaned"
 }
 
@@ -200,10 +182,13 @@ Write-Success "Build succeeded"
 if ($Publish) {
     Write-Step "Publishing applications"
 
-    if (Test-Path $PublishDir) {
-        $null = Assert-RepositoryCleanupPath -RepositoryRoot $RepositoryRoot -PathValue $PublishDir `
+    if (Test-Path -LiteralPath $PublishDir) {
+        $null = Assert-ArtifactCleanupPath -RepositoryRoot $RepositoryRoot -PathValue $PublishDir `
             -TrackedPaths @(Get-TrackedRepositoryPaths -RepositoryRoot $RepositoryRoot)
-        Remove-Item -LiteralPath $PublishDir -Recurse -Force -ErrorAction Stop
+        if (@(Get-ChildItem -LiteralPath $PublishDir -Force).Count) {
+            $archive = New-ArtifactScratchDirectory $RepositoryRoot 'previous-publish'
+            Move-Item -LiteralPath $PublishDir -Destination (Join-Path $archive 'publish') -ErrorAction Stop
+        }
     }
 
     New-Item -Path $PublishDir -ItemType Directory -Force | Out-Null

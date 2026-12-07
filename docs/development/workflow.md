@@ -31,13 +31,22 @@ pwsh ./scripts/start.ps1 -Configuration Debug -RuntimeIdentifier win-x64 -NoBuil
 pwsh ./scripts/agents/compile.ps1 -Configuration Debug -RuntimeIdentifier win-x64 -NoBootstrap
 pwsh ./scripts/agents/test.ps1 -Configuration Debug -RuntimeIdentifier win-x64 -NoBootstrap -NoBuild -NoRestore
 pwsh ./build/assert-architecture-constraints.ps1
-pwsh ./build/assert-no-vulnerable-packages.ps1 -SolutionPath OnlyExo365.sln -ReportPath artifacts/security/nuget-vulnerabilities.json
-pwsh ./build/run-secret-scan.ps1 -SourcePath . -ReportPath artifacts/security/gitleaks.sarif
+pwsh ./build/assert-no-vulnerable-packages.ps1 -SolutionPath OnlyExo365.sln
+pwsh ./build/run-secret-scan.ps1 -SourcePath .
 ```
 
-The test runner accepts `-ResultsDirectory`; select focused cases directly through `dotnet test --filter` with `--artifacts-path artifacts/build`, as release CI does. The architecture gate checks required files and hotspot line limits. No dedicated formatter is configured; use `git diff --check` for whitespace. Coverage enforcement is in the shared release CI action, with a 20% Worker/Contracts minimum for its selected backend tests.
+Local wrappers share a directory under `%LOCALAPPDATA%\OnlyExo365.Build\<host>\OnlyExo365-<checkout hash>\<host runtime>`. Set `ONLYEXO365_OUTPUT_ROOT` to an absolute base outside the checkout to choose another volume. The host, checkout and runtime suffixes also apply to overrides. To find the current paths or run a filtered test:
 
-The public wrappers use `artifacts/` under the checkout; they do not expose a general output-root override. For an isolated build, invoke `dotnet build OnlyExo365.sln --configuration Release --artifacts-path <output-root> -p:RestoreLockedMode=true` with an approved output location, then launch the Shell executable from that build's `bin/OnlyExo365.Shell/release` directory. Replace `<output-root>` before execution. This is a parameterized example; the repository wrappers still use their own layout. The quick-start build disables their default cleanup with `-Clean:$false`.
+```powershell
+. ./scripts/internal/common.ps1
+$repo = (Get-Location).Path
+Get-ArtifactsRoot $repo
+dotnet test OnlyExo365.sln -c Release --artifacts-path (Get-BuildArtifactsPath $repo) --filter FullyQualifiedName~WorkerSupervisorTests --results-directory (New-ArtifactScratchDirectory $repo 'filtered-tests')
+```
+
+Unit test runs each get their own TRX directory. Synthetic fixtures, smoke recovery manifests and scratch are retained for inspection. Use the paths in the report or console to locate a run. Inspect and remove individual retained directories explicitly when they are no longer needed. Signing validation removes its disposable private key. Build and package working outputs have stable names for subsequent steps. Local report defaults keep separate runs. Explicit path parameters take precedence.
+
+Release CI uses `artifacts/` in its workspace so upload and coverage steps find their inputs. Installed product settings, logs, exports and package-manager caches keep their own locations. The architecture gate checks required files and hotspot line limits. The release CI coverage minimum is 20% for its selected Worker/Contracts tests.
 
 ## Clean and gate
 
@@ -47,14 +56,15 @@ pwsh ./scripts/clean.ps1
 pwsh ./scripts/gate.ps1 -RuntimeIdentifier win-x64
 ```
 
-Run cleanup only when that deletion scope is intended; the dry run does not authorize deletion. Clean validates all targets before deletion: `artifacts/build`, `artifacts/publish`, `artifacts/packages`, and direct .NET project bin/obj under src/tests. It rejects tracked files, reparse points, external/root/ancestor targets. Reports, coverage, IDE files, unknown directories and default exports/imports survive. Explicit export/import cleanup must stay under the matching artifacts directory. `-All` additionally clears NuGet HTTP cache. Locks and native failures return nonzero; build does not stop operator processes.
+Run cleanup only when that deletion scope is intended; the dry run does not authorize deletion. Clean validates all targets before deletion: `build`, `publish` and `packages`, under the resolved output root, and direct .NET project bin/obj under src/tests. It rejects tracked files, reparse points, external/root/ancestor targets. Reports, coverage, IDE files, unknown directories and default exports/imports survive. Explicit export/import cleanup must stay under the matching artifacts directory. `-All` additionally clears NuGet HTTP cache. Locks and native failures return nonzero; build does not stop operator processes.
 
-Gate performs clean `-All`, prerequisites, locked restore, Debug compilation/tests, architecture/security and Release packaging. Reproducibility and disposable signing validation require `-RunReproducibility` / `-RunSigningValidation`. Gate does not invoke installer smoke, tenant validation or interactive UI qualification. It checks packaging prerequisites even when packaging is skipped; inspect [gate.ps1](../../scripts/gate.ps1) before choosing flags.
+Gate runs prerequisite checks, locked restore, Debug compilation/tests, architecture/security and Release packaging. Reproducibility and disposable signing validation require `-RunReproducibility` / `-RunSigningValidation`. Gate does not invoke installer smoke, tenant validation or interactive UI qualification. It checks packaging prerequisites even when packaging is skipped; inspect [gate.ps1](../../scripts/gate.ps1) before choosing flags.
 
 After an approved dependency change, regenerate lockfiles through NuGet:
 
 ```powershell
-dotnet restore OnlyExo365.sln --force-evaluate --artifacts-path artifacts/build --runtime win-x64
+. ./scripts/internal/common.ps1
+dotnet restore OnlyExo365.sln --force-evaluate --artifacts-path (Get-BuildArtifactsPath (Get-Location).Path) --runtime win-x64
 ```
 
 `scripts/Install-InnoSetup.ps1` discovers the compiler; `-Install` requests installation. Packaging/assets, catalog maintenance and environment qualification are documented in [packaging](../releases/packaging.md), [catalog](../licensing/catalog.md) and [qualification](qualification.md).

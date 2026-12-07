@@ -21,7 +21,7 @@ param(
 $repositoryRoot = Get-RepositoryRoot -ScriptRoot $PSScriptRoot
 $buildScriptPath = Join-Path $repositoryRoot "build\\build.ps1"
 $setupExeScriptPath = Join-Path $repositoryRoot "build\\create-setup-exe.ps1"
-$packagesDirectory = Join-Path $repositoryRoot "artifacts\\packages"
+$packagesDirectory = Join-Path (Get-ArtifactsRoot $repositoryRoot) 'packages'
 $canonicalSetupExePath = Join-Path $packagesDirectory "OnlyExo365.Setup.exe"
 $publishDirectory = Get-PublishArtifactsPath -RepositoryRoot $repositoryRoot
 $resolvedRuntimeIdentifiers = Resolve-RuntimeIdentifiers -RequestedRuntimeIdentifiers $RuntimeIdentifiers -DefaultRuntimeIdentifiers @("win-x64")

@@ -11,7 +11,7 @@ public partial class WorkerCommandTests
     [Fact]
     public void ConsoleLogger_SanitizesSensitiveDataBeforePersisting()
     {
-        var tempDirectory = Path.Combine(Path.GetTempPath(), "OnlyExo365.Tests", Guid.NewGuid().ToString("N"));
+        var tempDirectory = TestPathHelper.NewFixturePath();
         var correlationId = Guid.NewGuid().ToString("N");
         Directory.CreateDirectory(tempDirectory);
 
@@ -43,10 +43,6 @@ public partial class WorkerCommandTests
         finally
         {
             ConsoleLogger.ResetPersistentLogWriterForTesting();
-            if (Directory.Exists(tempDirectory))
-            {
-                Directory.Delete(tempDirectory, recursive: true);
-            }
         }
     }
 

@@ -4,10 +4,9 @@ using OnlyExo365.Shell.Services;
 
 namespace OnlyExo365.Tests;
 
-public sealed class LicenseCatalogFileStoreTests : IDisposable
+public sealed class LicenseCatalogFileStoreTests
 {
-    private readonly string _tempDir = Path.Combine(
-        Path.GetTempPath(), "OnlyExo365.Tests", Guid.NewGuid().ToString("N"));
+    private readonly string _tempDir = TestPathHelper.NewFixturePath();
 
     private LicenseCatalogFileStore CreateStore()
     {
@@ -164,16 +163,5 @@ public sealed class LicenseCatalogFileStoreTests : IDisposable
         Assert.Null(result);
     }
 
-    public void Dispose()
-    {
-        try
-        {
-            Directory.Delete(_tempDir, recursive: true);
-        }
-        catch
-        {
-            // Best-effort cleanup.
-        }
-    }
 }
 

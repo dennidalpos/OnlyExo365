@@ -8,7 +8,7 @@ param(
     [ValidateNotNullOrEmpty()]
     [string]$RuntimeIdentifier = "win-x64",
 
-    [string]$ReportPath = "artifacts/reproducibility/package-reproducibility.json"
+    [string]$ReportPath
 )
 
 Set-StrictMode -Version Latest
@@ -18,18 +18,20 @@ $ProgressPreference = "SilentlyContinue"
 $scriptDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repositoryRoot = Split-Path -Parent $scriptDirectory
 $packScriptPath = Join-Path $repositoryRoot "scripts\pack.ps1"
-$artifactsRoot = Join-Path $repositoryRoot "artifacts"
-$publishPath = Join-Path $artifactsRoot "publish"
-$packagesPath = Join-Path $artifactsRoot "packages"
+. (Join-Path $repositoryRoot "scripts\internal\common.ps1")
+
+if (-not $PSBoundParameters.ContainsKey('ReportPath')) {
+    $ReportPath = Get-ArtifactReportPath $repositoryRoot 'reproducibility' 'package-reproducibility.json'
+}
+$artifactsRoot = Get-ArtifactsRoot $repositoryRoot
 $resolvedReportPath = if ([System.IO.Path]::IsPathRooted($ReportPath)) {
     [System.IO.Path]::GetFullPath($ReportPath)
 }
 else {
     [System.IO.Path]::GetFullPath((Join-Path $repositoryRoot $ReportPath))
 }
-$snapshotRoot = Join-Path $artifactsRoot "reproducibility\snapshots"
+$snapshotRoot = Join-Path $artifactsRoot "reproducibility/snapshots" ([guid]::NewGuid().ToString("N"))
 
-. (Join-Path $repositoryRoot "scripts\internal\common.ps1")
 
 function Get-ArtifactHashMap {
     param([string]$RootPath)
@@ -49,10 +51,6 @@ function Copy-Snapshot {
         [string]$DestinationPath
     )
 
-    if (Test-Path $DestinationPath) {
-        Remove-Item -Path $DestinationPath -Recurse -Force
-    }
-
     New-Item -Path $DestinationPath -ItemType Directory -Force | Out-Null
     Copy-Item -Path (Join-Path $SourcePath '*') -Destination $DestinationPath -Recurse -Force
 }
@@ -61,20 +59,25 @@ function Invoke-PackRun {
     param([int]$Iteration)
 
     Write-Step "Running pack iteration $Iteration"
-    & pwsh -NoLogo -NoProfile -File $packScriptPath `
-        -Configuration $Configuration `
-        -Clean:$true `
-        -LockedMode `
-        -RuntimeIdentifier $RuntimeIdentifier | Out-Host
-
-    if ($LASTEXITCODE -ne 0) {
-        throw "scripts/pack.ps1 failed during iteration $Iteration with exit code $LASTEXITCODE."
+    $previousBase = $env:ONLYEXO365_OUTPUT_ROOT
+    $ciRun = Test-IsCiBuild
+    try {
+        if (-not $ciRun) { $env:ONLYEXO365_OUTPUT_ROOT = Join-Path $snapshotRoot "build-$Iteration" }
+        $iterationRoot = Get-ArtifactsRoot $repositoryRoot
+        & pwsh -NoLogo -NoProfile -File $packScriptPath `
+            -Configuration $Configuration -Clean:$ciRun -LockedMode -RuntimeIdentifier $RuntimeIdentifier | Out-Host
+        if ($LASTEXITCODE -ne 0) {
+            throw "scripts/pack.ps1 failed during iteration $Iteration with exit code $LASTEXITCODE."
+        }
+    }
+    finally {
+        $env:ONLYEXO365_OUTPUT_ROOT = $previousBase
     }
 
     $publishSnapshotPath = Join-Path $snapshotRoot "run-$Iteration\publish"
     $packagesSnapshotPath = Join-Path $snapshotRoot "run-$Iteration\packages"
-    Copy-Snapshot -SourcePath $publishPath -DestinationPath $publishSnapshotPath
-    Copy-Snapshot -SourcePath $packagesPath -DestinationPath $packagesSnapshotPath
+    Copy-Snapshot -SourcePath (Join-Path $iterationRoot 'publish') -DestinationPath $publishSnapshotPath
+    Copy-Snapshot -SourcePath (Join-Path $iterationRoot 'packages') -DestinationPath $packagesSnapshotPath
 
     return [pscustomobject]@{
         PublishPath = $publishSnapshotPath
@@ -85,9 +88,6 @@ function Invoke-PackRun {
 }
 
 New-Item -Path (Split-Path -Parent $resolvedReportPath) -ItemType Directory -Force | Out-Null
-if (Test-Path $snapshotRoot) {
-    Remove-Item -Path $snapshotRoot -Recurse -Force
-}
 
 $firstRun = Invoke-PackRun -Iteration 1
 $secondRun = Invoke-PackRun -Iteration 2
@@ -119,6 +119,7 @@ $report = [ordered]@{
     runtime_identifier = $RuntimeIdentifier
     publish_reproducible = @($mismatches | Where-Object category -eq "publish").Count -eq 0
     package_reproducible = @($mismatches | Where-Object category -eq "packages").Count -eq 0
+    snapshots = $snapshotRoot
     mismatches = $mismatches
 }
 

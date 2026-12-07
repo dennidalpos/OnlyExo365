@@ -524,7 +524,7 @@ function Save-ProductDataRecoveryManifest {
 
 function Backup-ProductDataRoots {
     param([string[]]$Paths, [hashtable]$RecoveryState = @{})
-    $RecoveryState.BackupRoot = Join-Path ([IO.Path]::GetTempPath()) ('onlyexo365-localdata-backup-' + [guid]::NewGuid().ToString('N'))
+    $RecoveryState.BackupRoot = New-ArtifactScratchDirectory $repositoryRoot 'localdata-backup'
     $RecoveryState.ManifestPath = Join-Path $RecoveryState.BackupRoot 'recovery.json'
     $RecoveryState.Entries = [Collections.Generic.List[object]]::new()
     $normalizedPaths = @($Paths | Where-Object { -not [string]::IsNullOrWhiteSpace($_) } | ForEach-Object { Normalize-FileSystemPath $_ } | Sort-Object -Unique)
@@ -587,9 +587,7 @@ function Complete-ProductDataRecovery {
     }
     $remaining = @(Get-ChildItem -LiteralPath $RecoveryState.BackupRoot -Force | Where-Object FullName -ne $RecoveryState.ManifestPath)
     if ($remaining.Count -gt 0) { throw "Recovery retains unexpected files and manifest at $($RecoveryState.BackupRoot)" }
-    Remove-Item -LiteralPath $RecoveryState.ManifestPath -ErrorAction Stop
-    # Remove only an empty, recovered backup.
-    [IO.Directory]::Delete($RecoveryState.BackupRoot)
+    Write-Info "Preserved recovery manifest at $($RecoveryState.ManifestPath)"
 }
 
 function New-ResidualMarkerFile {

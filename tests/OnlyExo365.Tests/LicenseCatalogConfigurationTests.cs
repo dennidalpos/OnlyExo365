@@ -3,10 +3,9 @@ using OnlyExo365.Shell.Services;
 
 namespace OnlyExo365.Tests;
 
-public sealed class LicenseCatalogConfigurationTests : IDisposable
+public sealed class LicenseCatalogConfigurationTests
 {
-    private readonly string _tempDir = Path.Combine(
-        Path.GetTempPath(), "OnlyExo365.Tests", Guid.NewGuid().ToString("N"));
+    private readonly string _tempDir = TestPathHelper.NewFixturePath();
 
     private readonly string _sharedDir;
 
@@ -122,16 +121,5 @@ public sealed class LicenseCatalogConfigurationTests : IDisposable
         Assert.Equal(custom, config.ResolveLocalCachePath());
     }
 
-    public void Dispose()
-    {
-        try
-        {
-            Directory.Delete(_tempDir, recursive: true);
-        }
-        catch
-        {
-            // Best-effort cleanup.
-        }
-    }
 }
 

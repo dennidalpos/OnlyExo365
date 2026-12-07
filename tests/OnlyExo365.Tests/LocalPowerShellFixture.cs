@@ -7,7 +7,7 @@ namespace OnlyExo365.Tests;
 
 internal sealed class LocalPowerShellFixture : IDisposable
 {
-    private readonly string _logDirectory = Path.Combine(Path.GetTempPath(), "OnlyExo365.Tests", Guid.NewGuid().ToString("N"));
+    private readonly string _logDirectory = TestPathHelper.NewFixturePath();
 
     public LocalPowerShellFixture()
     {
@@ -29,9 +29,5 @@ internal sealed class LocalPowerShellFixture : IDisposable
     {
         Engine.Dispose();
         ConsoleLogger.ResetPersistentLogWriterForTesting();
-        if (Directory.Exists(_logDirectory))
-        {
-            Directory.Delete(_logDirectory, recursive: true);
-        }
     }
 }

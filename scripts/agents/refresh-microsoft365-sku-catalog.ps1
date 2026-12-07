@@ -11,7 +11,7 @@ param(
     [string]$OutputPath = "src/OnlyExo365.Worker/Data/Microsoft365SkuCatalog.json",
 
     [ValidateNotNullOrEmpty()]
-    [string]$WorkingDirectory = "artifacts/tmp/licensing-catalog"
+    [string]$WorkingDirectory
 )
 
 . (Join-Path $PSScriptRoot "../internal/common.ps1")
@@ -21,6 +21,10 @@ $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
 $repositoryRoot = Get-RepositoryRoot -ScriptRoot $PSScriptRoot
+
+if (-not $PSBoundParameters.ContainsKey('WorkingDirectory')) {
+    $WorkingDirectory = New-ArtifactScratchDirectory $repositoryRoot 'licensing-catalog'
+}
 $resolvedOutputPath = Resolve-RepositoryPath -RepositoryRoot $repositoryRoot -PathValue $OutputPath
 $resolvedWorkingDirectory = Resolve-RepositoryPath -RepositoryRoot $repositoryRoot -PathValue $WorkingDirectory
 

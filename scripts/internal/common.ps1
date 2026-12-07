@@ -30,10 +30,57 @@ function Get-SolutionPath {
     return (Join-Path $RepositoryRoot "OnlyExo365.sln")
 }
 
+function Test-IsCiBuild {
+    $ciMarkers = @(
+        $env:CI,
+        $env:TF_BUILD,
+        $env:GITHUB_ACTIONS,
+        $env:BUILD_BUILDID,
+        $env:JENKINS_URL
+    )
+
+    foreach ($marker in $ciMarkers) {
+        if (-not [string]::IsNullOrWhiteSpace($marker) -and $marker -ne "false" -and $marker -ne "0") {
+            return $true
+        }
+    }
+
+    return $false
+}
+
+function Get-ArtifactsRoot {
+    param([Parameter(Mandatory)][string]$RepositoryRoot)
+
+    if (Test-IsCiBuild) { return (Join-Path $RepositoryRoot 'artifacts') }
+
+    $base = $env:ONLYEXO365_OUTPUT_ROOT
+    if ([string]::IsNullOrWhiteSpace($base)) { $base = Join-Path $env:LOCALAPPDATA 'OnlyExo365.Build' }
+    if (-not [IO.Path]::IsPathFullyQualified($base)) { throw "ONLYEXO365_OUTPUT_ROOT must be an absolute path." }
+    $checkout = [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetFullPath($RepositoryRoot)).ToUpperInvariant()
+    $hash = [Security.Cryptography.SHA256]::HashData([Text.Encoding]::UTF8.GetBytes($checkout))
+    $key = 'OnlyExo365-' + [Convert]::ToHexString($hash).Substring(0, 12)
+    $root = Join-Path ([IO.Path]::GetFullPath($base)) ([Environment]::MachineName) $key ([Runtime.InteropServices.RuntimeInformation]::RuntimeIdentifier)
+    if (Test-PathWithinRoot $root $RepositoryRoot) { throw "Local output root must be outside the checkout." }
+    return $root
+}
+
+function New-ArtifactScratchDirectory {
+    param([string]$RepositoryRoot, [string]$Purpose)
+    $root = Join-Path (Get-ArtifactsRoot $RepositoryRoot) 'scratch' ($Purpose + '-' + [guid]::NewGuid().ToString('N'))
+    return [IO.Directory]::CreateDirectory($root).FullName
+}
+
+function Get-ArtifactReportPath {
+    param([string]$RepositoryRoot, [string]$Category, [string]$FileName)
+    $directory = Join-Path (Get-ArtifactsRoot $RepositoryRoot) $Category
+    if (-not (Test-IsCiBuild)) { $directory = Join-Path $directory ([guid]::NewGuid().ToString('N')) }
+    return (Join-Path $directory $FileName)
+}
+
 function Get-BuildArtifactsPath {
     param([string]$RepositoryRoot)
 
-    return (Join-Path $RepositoryRoot "artifacts\\build")
+    return (Join-Path (Get-ArtifactsRoot $RepositoryRoot) "build")
 }
 
 function Get-ApplicationVersion {
@@ -169,6 +216,20 @@ function Assert-RepositoryCleanupPath {
     return $path
 }
 
+function Assert-ArtifactCleanupPath {
+    param([string]$RepositoryRoot, [string]$PathValue, [string[]]$TrackedPaths)
+    if (Test-PathWithinRoot $PathValue $RepositoryRoot) {
+        return (Assert-RepositoryCleanupPath $RepositoryRoot $PathValue $TrackedPaths)
+    }
+    $artifactsRoot = Get-ArtifactsRoot $RepositoryRoot
+    for ($parent = [IO.DirectoryInfo]::new($artifactsRoot); $parent; $parent = $parent.Parent) {
+        if ($parent.Exists -and ($parent.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Cleanup refuses reparse point: $($parent.FullName)"
+        }
+    }
+    return (Assert-RepositoryCleanupPath $artifactsRoot $PathValue)
+}
+
 function Get-TrackedRepositoryPaths {
     param([string]$RepositoryRoot)
     if (-not (Test-Path -LiteralPath (Join-Path $RepositoryRoot '.git'))) { return @() }
@@ -179,7 +240,8 @@ function Get-TrackedRepositoryPaths {
 
 function Get-RepositoryCleanupTargets {
     param([string]$RepositoryRoot)
-    foreach ($name in @('build', 'publish', 'packages')) { Join-Path $RepositoryRoot "artifacts/$name" }
+    $artifactsRoot = Get-ArtifactsRoot $RepositoryRoot
+    foreach ($name in @('build', 'publish', 'packages')) { Join-Path $artifactsRoot $name }
     foreach ($source in @('src', 'tests')) {
         $sourcePath = Join-Path $RepositoryRoot $source
         if (-not (Test-Path -LiteralPath $sourcePath)) { continue }
@@ -196,7 +258,7 @@ function Get-RepositoryCleanupTargets {
 function Get-PublishArtifactsPath {
     param([string]$RepositoryRoot)
 
-    return (Join-Path $RepositoryRoot "artifacts\\publish")
+    return (Join-Path (Get-ArtifactsRoot $RepositoryRoot) "publish")
 }
 
 function Get-RuntimePublishPath {
@@ -350,7 +412,7 @@ function Assert-DotNetSdkPinnedVersion {
 function Initialize-ArtifactsLayout {
     param([string]$RepositoryRoot)
 
-    $artifactsRoot = Join-Path $RepositoryRoot "artifacts"
+    $artifactsRoot = Get-ArtifactsRoot $RepositoryRoot
     $directories = @(
         $artifactsRoot,
         (Join-Path $artifactsRoot "build"),

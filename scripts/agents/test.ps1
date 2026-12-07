@@ -10,7 +10,7 @@ param(
     [ValidateNotNullOrEmpty()]
     [string]$RuntimeIdentifier = "win-x64",
 
-    [string]$ResultsDirectory = "artifacts/test-results",
+    [string]$ResultsDirectory,
 
     [switch]$NoBootstrap,
 
@@ -22,6 +22,10 @@ param(
 . (Join-Path $PSScriptRoot "../internal/common.ps1")
 
 $repositoryRoot = Get-RepositoryRoot -ScriptRoot $PSScriptRoot
+
+if (-not $PSBoundParameters.ContainsKey('ResultsDirectory')) {
+    $ResultsDirectory = Join-Path (Get-ArtifactsRoot $repositoryRoot) 'test-results' ([guid]::NewGuid().ToString('N'))
+}
 $solutionPath = Get-SolutionPath -RepositoryRoot $repositoryRoot
 $resolvedResultsDirectory = Resolve-RepositoryPath -RepositoryRoot $repositoryRoot -PathValue $ResultsDirectory
 $buildArtifactsPath = Get-BuildArtifactsPath -RepositoryRoot $repositoryRoot
@@ -46,6 +50,7 @@ $arguments = @(
     $resolvedResultsDirectory,
     "--artifacts-path",
     $buildArtifactsPath,
+    "--environment", "ONLYEXO365_REPOSITORY_ROOT=$repositoryRoot",
     "--disable-build-servers",
     "--verbosity",
     "minimal"

@@ -5,7 +5,7 @@ param(
     [ValidateSet("Debug", "Release")]
     [string]$Configuration = "Release",
 
-    [switch]$Clean = $true,
+    [switch]$Clean,
 
     [switch]$LockedMode = $false,
 

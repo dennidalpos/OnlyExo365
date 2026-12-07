@@ -5,7 +5,7 @@ param(
     [Parameter(Mandatory = $true)]
     [string]$PublishPath,
 
-    [string]$OutputDirectory = "artifacts/packages",
+    [string]$OutputDirectory,
 
     [string]$OutputFileName = "OnlyExo365.Setup.exe",
 
@@ -22,6 +22,10 @@ $scriptDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repositoryRoot = Split-Path -Parent $scriptDirectory
 
 . (Join-Path $repositoryRoot "scripts\internal\common.ps1")
+
+if (-not $PSBoundParameters.ContainsKey('OutputDirectory')) {
+    $OutputDirectory = Join-Path (Get-ArtifactsRoot $repositoryRoot) 'packages'
+}
 
 $resolvedPublishPath = Resolve-RepositoryPath -RepositoryRoot $repositoryRoot -PathValue $PublishPath
 $resolvedPublishPathX64 = Join-Path $resolvedPublishPath "win-x64"

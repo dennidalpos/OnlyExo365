@@ -15,7 +15,7 @@ public sealed class AppRuntimeContextTests
         {
             AutoUpdateMode = CatalogAutoUpdateMode.Disabled,
             CheckOnStartup = false,
-            LocalCachePath = Path.Combine(Path.GetTempPath(), "OnlyExo365.Tests.Runtime", Guid.NewGuid().ToString("N"))
+            LocalCachePath = TestPathHelper.NewFixturePath()
         };
 #pragma warning disable CA2000 // Catalog service owns the downloader.
         var downloader = new LicenseCatalogDownloader(cfg);

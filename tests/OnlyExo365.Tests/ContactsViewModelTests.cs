@@ -22,7 +22,7 @@ public sealed class ContactsViewModelTests
             DisplayName = "Mario Rossi",
             Alias = "mrossi",
             PrimarySmtpAddress = "mario.rossi@contoso.com",
-            ExternalEmailAddress = "mario.rossi@gmail.com",
+            ExternalEmailAddress = "mario.rossi@example.net",
             UserPrincipalName = "mario.rossi@contoso.com"
         };
 
@@ -55,7 +55,7 @@ public sealed class ContactsViewModelTests
             DisplayName = "Mario Rossi",
             Alias = "mrossi",
             PrimarySmtpAddress = "mario.rossi@contoso.com",
-            ExternalEmailAddress = "mario.rossi@gmail.com",
+            ExternalEmailAddress = "mario.rossi@example.net",
             UserPrincipalName = "mario.rossi@contoso.com"
         };
 
@@ -131,7 +131,7 @@ public sealed class ContactsViewModelTests
             Name = "Mario Rossi",
             Alias = "mrossi",
             PrimarySmtpAddress = "mario.rossi@contoso.com",
-            ExternalEmailAddress = "mario.rossi@gmail.com",
+            ExternalEmailAddress = "mario.rossi@example.net",
             UserPrincipalName = "mario.rossi@contoso.com"
         };
 
@@ -187,7 +187,7 @@ public sealed class ContactsViewModelTests
             Name = "Second Contact",
             Alias = "second",
             PrimarySmtpAddress = "second@contoso.com",
-            ExternalEmailAddress = "second@gmail.com",
+            ExternalEmailAddress = "second@example.net",
             UserPrincipalName = "second@contoso.com"
         };
 
@@ -385,7 +385,7 @@ public sealed class ContactsViewModelTests
                 Name = "Mario Rossi",
                 Alias = "mrossi",
                 PrimarySmtpAddress = "mario.rossi@contoso.com",
-                ExternalEmailAddress = "mario.rossi@gmail.com",
+                ExternalEmailAddress = "mario.rossi@example.net",
                 UserPrincipalName = "mario.rossi@contoso.com"
             }));
         }
@@ -400,7 +400,7 @@ public sealed class ContactsViewModelTests
                 ContactKind = "MailUser",
                 DisplayName = $"Contact {index:D4}",
                 PrimarySmtpAddress = $"contact{index:D4}@contoso.com",
-                ExternalEmailAddress = $"external{index:D4}@gmail.com"
+                ExternalEmailAddress = $"external{index:D4}@example.net"
             })
             .ToList();
 

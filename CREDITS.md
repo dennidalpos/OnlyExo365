@@ -106,7 +106,7 @@ No copyleft or weak-copyleft license (GPL, LGPL, AGPL, MPL, EPL, CDDL, SSPL) was
 | `System.IO.Ports` | 10.0.14 | MIT | transitive | https://dot.net/ |
 | `System.Management` | 10.0.14 | MIT | transitive | https://dot.net/ |
 | `System.Management.Automation` | 7.6.9 | MIT | transitive | https://github.com/PowerShell/PowerShell |
-| `System.Net.Http.WinHttpHandler` | 10.0.14 | MIT | transitive | https://dot.net/ |
+| `System.Net.Http.WinHttpHandler` | 10.0.16 | MIT | direct | https://dot.net/ |
 | `System.Reflection.Context` | 10.0.14 | MIT | transitive | https://dot.net/ |
 | `System.Runtime.Caching` | 10.0.14 | MIT | transitive | https://dot.net/ |
 | `System.Security.AccessControl` | 6.0.1 | MIT | transitive | https://dot.net/ |

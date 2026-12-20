@@ -660,8 +660,8 @@
       },
       "System.Net.Http.WinHttpHandler": {
         "type": "Transitive",
-        "resolved": "10.0.14",
-        "contentHash": "TrQ1uB0pty+Mq71Fgh4PWDc7/2Z1YvdDVbG2eWwNCrU8H7FS5IYXHpA+vEnjsGqVhltQUnxAjGB58rXaS4ju0Q=="
+        "resolved": "10.0.16",
+        "contentHash": "bqZhhNJw+GROFqXDplLGnpE0HXuWSMI88jHNz1b66t+sgfpCnVkmIwZgVr/ErrtBTS+OvFCH7NXnBqTxnlqQAw=="
       },
       "System.Reflection.Context": {
         "type": "Transitive",
@@ -821,7 +821,8 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.PowerShell.SDK": "[7.6.9, )",
-          "OnlyExo365.Contracts": "[1.0.1, )"
+          "OnlyExo365.Contracts": "[1.0.1, )",
+          "System.Net.Http.WinHttpHandler": "[10.0.16, )"
         }
       }
     },
@@ -1200,8 +1201,8 @@
       },
       "System.Net.Http.WinHttpHandler": {
         "type": "Transitive",
-        "resolved": "10.0.14",
-        "contentHash": "TrQ1uB0pty+Mq71Fgh4PWDc7/2Z1YvdDVbG2eWwNCrU8H7FS5IYXHpA+vEnjsGqVhltQUnxAjGB58rXaS4ju0Q=="
+        "resolved": "10.0.16",
+        "contentHash": "bqZhhNJw+GROFqXDplLGnpE0HXuWSMI88jHNz1b66t+sgfpCnVkmIwZgVr/ErrtBTS+OvFCH7NXnBqTxnlqQAw=="
       },
       "System.Runtime.Caching": {
         "type": "Transitive",

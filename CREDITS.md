@@ -26,12 +26,12 @@ No copyleft or weak-copyleft license (GPL, LGPL, AGPL, MPL, EPL, CDDL, SSPL) was
 | --- | --- | --- | --- | --- |
 | `coverlet.collector` | 10.1.0 | MIT | direct (test) | https://github.com/coverlet-coverage/coverlet |
 | `DocumentFormat.OpenXml` | 3.5.1 | MIT | direct | https://github.com/dotnet/Open-XML-SDK |
-| `Microsoft.NET.Test.Sdk` | 18.11.0 | MIT | direct (test) | https://github.com/microsoft/vstest |
+| `Microsoft.NET.Test.Sdk` | 18.13.0 | MIT | direct (test) | https://github.com/microsoft/vstest |
 | `Microsoft.PowerShell.SDK` | 7.6.9 | MIT | direct | https://github.com/PowerShell/PowerShell |
-| `System.Security.Cryptography.ProtectedData` | 10.0.14 | MIT | direct | https://dot.net/ |
-| `xunit.runner.visualstudio` | 4.0.1 | Apache-2.0 | direct (test) | https://www.nuget.org/packages/xunit.runner.visualstudio/4.0.1 |
+| `System.Security.Cryptography.ProtectedData` | 11.0.1 | MIT | direct | https://dot.net/ |
+| `xunit.runner.visualstudio` | 4.0.2 | Apache-2.0 | direct (test) | https://www.nuget.org/packages/xunit.runner.visualstudio/4.0.2 |
 | `Xunit.StaFact` | 4.0.24 | MS-PL | direct (test) | https://aarnott.github.io/Xunit.StaFact/ |
-| `xunit.v3.assert` | 4.0.2 | Apache-2.0 | direct (test) | https://www.nuget.org/packages/xunit.v3.assert/4.0.2 |
+| `xunit.v3.assert` | 4.0.4 | Apache-2.0 | direct (test) | https://www.nuget.org/packages/xunit.v3.assert/4.0.4 |
 | `xunit.v3.core.mtp-off` | 4.0.2 | Apache-2.0 | direct (test) | https://www.nuget.org/packages/xunit.v3.core.mtp-off/4.0.2 |
 | `DocumentFormat.OpenXml.Framework` | 3.5.1 | MIT | transitive | https://github.com/dotnet/Open-XML-SDK |
 | `Humanizer.Core` | 2.14.1 | MIT | transitive | https://github.com/Humanizr/Humanizer |

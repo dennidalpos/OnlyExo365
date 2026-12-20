@@ -71,6 +71,12 @@
           "runtime.osx-x64.runtime.native.System.IO.Ports": "10.0.14"
         }
       },
+      "System.Net.Http.WinHttpHandler": {
+        "type": "Direct",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "bqZhhNJw+GROFqXDplLGnpE0HXuWSMI88jHNz1b66t+sgfpCnVkmIwZgVr/ErrtBTS+OvFCH7NXnBqTxnlqQAw=="
+      },
       "Humanizer.Core": {
         "type": "Transitive",
         "resolved": "2.14.1",
@@ -573,11 +579,6 @@
           "System.Windows.Extensions": "10.0.14"
         }
       },
-      "System.Net.Http.WinHttpHandler": {
-        "type": "Transitive",
-        "resolved": "10.0.14",
-        "contentHash": "TrQ1uB0pty+Mq71Fgh4PWDc7/2Z1YvdDVbG2eWwNCrU8H7FS5IYXHpA+vEnjsGqVhltQUnxAjGB58rXaS4ju0Q=="
-      },
       "System.Reflection.Context": {
         "type": "Transitive",
         "resolved": "10.0.14",
@@ -598,8 +599,8 @@
       },
       "System.Security.Cryptography.ProtectedData": {
         "type": "Transitive",
-        "resolved": "11.0.0",
-        "contentHash": "iS9iyAMwLDPFBzTdcREDkzRBYmwy7aENYl7EXxAvnNJNCbl7+UVRgJfWaVLtVjSeDmT3JIItgGODmuAPljXFww=="
+        "resolved": "11.0.1",
+        "contentHash": "+gV7Rrx2fQXRfCxeXqMTOaaWOpvRy6E/6iy2tnNiY3bjoptXHEZMP+PP/+xVdBi8uERH31u4nJk0lhKOh75yyA=="
       },
       "System.Security.Cryptography.Xml": {
         "type": "Transitive",
@@ -682,7 +683,7 @@
       "onlyexo365.contracts": {
         "type": "Project",
         "dependencies": {
-          "System.Security.Cryptography.ProtectedData": "[11.0.0, )"
+          "System.Security.Cryptography.ProtectedData": "[11.0.1, )"
         }
       }
     },
@@ -755,6 +756,12 @@
           "runtime.osx-arm64.runtime.native.System.IO.Ports": "10.0.14",
           "runtime.osx-x64.runtime.native.System.IO.Ports": "10.0.14"
         }
+      },
+      "System.Net.Http.WinHttpHandler": {
+        "type": "Direct",
+        "requested": "[10.0.16, )",
+        "resolved": "10.0.16",
+        "contentHash": "bqZhhNJw+GROFqXDplLGnpE0HXuWSMI88jHNz1b66t+sgfpCnVkmIwZgVr/ErrtBTS+OvFCH7NXnBqTxnlqQAw=="
       },
       "Microsoft.Management.Infrastructure.CimCmdlets": {
         "type": "Transitive",
@@ -1054,11 +1061,6 @@
           "System.Security.Permissions": "10.0.14",
           "System.Windows.Extensions": "10.0.14"
         }
-      },
-      "System.Net.Http.WinHttpHandler": {
-        "type": "Transitive",
-        "resolved": "10.0.14",
-        "contentHash": "TrQ1uB0pty+Mq71Fgh4PWDc7/2Z1YvdDVbG2eWwNCrU8H7FS5IYXHpA+vEnjsGqVhltQUnxAjGB58rXaS4ju0Q=="
       },
       "System.Runtime.Caching": {
         "type": "Transitive",

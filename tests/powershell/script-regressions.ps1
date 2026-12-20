@@ -47,25 +47,32 @@ switch -Wildcard ($Scenario) {
             [Environment]::SetEnvironmentVariable($marker, $null, 'Process')
         }
         $clone = New-Clone @('build/clean.ps1')
-        $env:ONLYEXO365_OUTPUT_ROOT = Join-Path $ScratchRoot 'output override'
-        $root = Initialize-ArtifactsLayout $clone
-        $other = Get-ArtifactsRoot $RepositoryRoot
-        Assert-Contract ((Test-PathWithinRoot $root $env:ONLYEXO365_OUTPUT_ROOT) -and $root -ne $other) 'Checkout isolation failed.'
-        Assert-Contract ((Split-Path -Leaf $root) -eq [Runtime.InteropServices.RuntimeInformation]::RuntimeIdentifier) 'Runtime isolation failed.'
-        $evidence = Join-Path (New-ArtifactScratchDirectory $clone 'probe') 'marker'
-        New-Marker $evidence
-        New-Marker (Join-Path $root 'build/generated.txt')
-        New-Marker (Join-Path $clone 'artifacts/build/historical.txt')
-        Assert-Contract ((Invoke-Clean $clone @('-DryRun','-SkipDotNetClean')) -eq 0) ($cleanOutput -join "`n")
-        Assert-Contract (Test-Path (Join-Path $root 'build/generated.txt')) 'Dry run modified build.'
-        Assert-Contract ((Invoke-Clean $clone @('-SkipDotNetClean')) -eq 0) ($cleanOutput -join "`n")
-        Assert-Contract (-not (Test-Path (Join-Path $root 'build/generated.txt'))) 'Explicit clean did not remove generated build.'
-        Assert-Contract ((Test-Path $evidence) -and (Test-Path (Join-Path $clone 'artifacts/build/historical.txt'))) 'Clean removed evidence or historical files.'
-        foreach ($invalid in @('relative', $clone)) {
-            $env:ONLYEXO365_OUTPUT_ROOT = $invalid
-            $refused = $false
-            try { $null = Get-ArtifactsRoot $clone } catch { $refused = $true }
-            Assert-Contract $refused 'Unsafe local root accepted.'
+        # CI keeps the scratch folder inside the checkout, where a local output root is refused.
+        $outputBase = Join-Path ([IO.Path]::GetTempPath()) ('OnlyExo365-output override-' + [Guid]::NewGuid().ToString('N'))
+        $env:ONLYEXO365_OUTPUT_ROOT = $outputBase
+        try {
+            $root = Initialize-ArtifactsLayout $clone
+            $other = Get-ArtifactsRoot $RepositoryRoot
+            Assert-Contract ((Test-PathWithinRoot $root $env:ONLYEXO365_OUTPUT_ROOT) -and $root -ne $other) 'Checkout isolation failed.'
+            Assert-Contract ((Split-Path -Leaf $root) -eq [Runtime.InteropServices.RuntimeInformation]::RuntimeIdentifier) 'Runtime isolation failed.'
+            $evidence = Join-Path (New-ArtifactScratchDirectory $clone 'probe') 'marker'
+            New-Marker $evidence
+            New-Marker (Join-Path $root 'build/generated.txt')
+            New-Marker (Join-Path $clone 'artifacts/build/historical.txt')
+            Assert-Contract ((Invoke-Clean $clone @('-DryRun','-SkipDotNetClean')) -eq 0) ($cleanOutput -join "`n")
+            Assert-Contract (Test-Path (Join-Path $root 'build/generated.txt')) 'Dry run modified build.'
+            Assert-Contract ((Invoke-Clean $clone @('-SkipDotNetClean')) -eq 0) ($cleanOutput -join "`n")
+            Assert-Contract (-not (Test-Path (Join-Path $root 'build/generated.txt'))) 'Explicit clean did not remove generated build.'
+            Assert-Contract ((Test-Path $evidence) -and (Test-Path (Join-Path $clone 'artifacts/build/historical.txt'))) 'Clean removed evidence or historical files.'
+            foreach ($invalid in @('relative', $clone)) {
+                $env:ONLYEXO365_OUTPUT_ROOT = $invalid
+                $refused = $false
+                try { $null = Get-ArtifactsRoot $clone } catch { $refused = $true }
+                Assert-Contract $refused 'Unsafe local root accepted.'
+            }
+        }
+        finally {
+            if (Test-Path -LiteralPath $outputBase) { Remove-Item -LiteralPath $outputBase -Recurse -Force }
         }
     }
     'clean-*' {

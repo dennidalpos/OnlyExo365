@@ -21,7 +21,7 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.PowerShell.SDK" Version="7.6.9" />
     <!-- Patched version of a transitive dependency of the PowerShell SDK (CVE-2026-133287). -->
-    <PackageReference Include="System.Net.Http.WinHttpHandler" Version="10.0.16" />
+    <PackageReference Include="System.Net.Http.WinHttpHandler" Version="11.0.1" />
   </ItemGroup>
 
   <ItemGroup>
